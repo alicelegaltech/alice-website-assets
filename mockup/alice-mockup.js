@@ -1,8 +1,10 @@
 /*! Alice website: app mockups. github.com/alicelegaltech/alice-website-assets
     Draws a coded copy of the Alice app inside every element with data-alice-mockup, so it stays sharp at
-    any size: "understand" is the factual analysis of a case (its tabs can be clicked), "execute" is the
-    Rewrite screen of a letter Alice drafted in the Document Generator: the letter with its sources, next to
-    the options it was written with (the submission it answers, instructions, sources).
+    any size: "understand" is the factual analysis of a case (its tabs can be clicked), "strategize" is the
+    strategic paths for the client, each with its risk and the arguments behind it (a path can be clicked;
+    the app has no strategy screen yet, so its layout follows the website's earlier still), and "execute" is
+    the Rewrite screen of a letter Alice drafted in the Document Generator: the letter with its sources, next
+    to the options it was written with (the submission it answers, instructions, sources).
     In a small element it shows the app's own tablet layout, with the case menu as a strip of icons; there the
     app puts the options under the letter, so "execute" shows the place where the letter ends and they begin.
     The case is fictional (Harry Logistics) and the text is English.
@@ -182,9 +184,31 @@
     end: ['Yours faithfully,', ['[Lawyer’s name]', 'Counsel for ADA Concept & Support N.V.']],
     sources: 5,
     /* the options on the right of the Rewrite screen */
-    submission: 'FW Eurasia rail - ADA zendingen in Rusland Kazachstan #G2505005#.msg (2).pdf',
+    submission: 'FW Eurasia rail - ADA shipments in Russia Kazakhstan #G2507118#.msg (2).pdf',
     instructions: 'Firm but open to a settlement. Stress that Harry Logistics only flagged the new measure after departure.',
     parties: HL
+  };
+
+  /* the strategic paths for the client (Strategize). Each argument names the case document it comes from. */
+  var DOCS = { russia: 'RE Russia decides to stop certa…', eurasia: 'FW Eurasia rail - ADA shipments…',
+    dossier: 'FW_ Dossier_Ada_Harry_Logistic…', booking: 'FW Booking confirmation LCL rai…', offer: 'DBLI047225 - Import LCL _1-10-…' };
+  var STRAT = {
+    label: 'The Alice app: strategic paths for the client in a case, each with its risk and the arguments behind it.',
+    kicker: 'Strategize · Client perspective', title: 'Strategic paths for ADA Concept & Support',
+    paths: [
+      { title: 'Hold Harry Logistics liable for the delay', tag: 'Strongest', risk: 'medium',
+        text: 'Harry warned about the Russian controls too late. ADA claims the delay damage and the cost of the replacement air freight.',
+        args: [['ADA asked Harry for clarity about the extra Russian controls before departure.', 'russia'],
+          ['According to ADA, Harry’s answer only came after the train had left.', 'eurasia'],
+          ['The delay forced ADA to send replacement motors by air freight.', 'dossier']] },
+      { title: 'Contest the extra container costs', tag: 'Reinforcement', risk: 'medium',
+        text: 'The quotation Harry relies on was overtaken by the order confirmation, so its limits may not apply.',
+        args: [['ADA placed a new booking on 14 October 2024, confirmed with its own order confirmation.', 'booking'],
+          ['The quotation dates from 29 May 2023, well before this booking.', 'offer']] },
+      { title: 'Negotiated settlement', tag: 'Commercial', risk: 'low',
+        text: 'Share the extra costs of the delay against a discharge, and avoid proceedings over Harry’s role.',
+        args: [['Both sides claim costs from each other, and neither claim has been settled yet.', 'eurasia']] }
+    ]
   };
 
   /* ---------- styles ---------- */
@@ -391,7 +415,34 @@
     '.orow em{flex:1;min-width:0;text-align:right;font-size:12px;font-style:italic;font-weight:400;letter-spacing:0;color:#71717A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.ofoot{border-top:1px solid #D4D4D8;padding-top:20px;display:flex;justify-content:flex-end}',
     '.ogo{height:40px;padding:0 16px;border-radius:999px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;letter-spacing:-.21px;display:flex;align-items:center;gap:8px}',
-    '@media (prefers-reduced-motion:reduce){.pane.in{animation:none}.bar,.tab,.node,.pill{transition:none}}'
+    /* Strategize: the strategic paths (the app's page frame, cards, tags, source chips and buttons) */
+    '.st{position:absolute;inset:0;background:#FAFAFA;overflow:hidden}',
+    '.stc{position:absolute;left:0;right:0;top:0;bottom:73px;overflow:hidden;padding:24px 32px}',
+    '.sth{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}',
+    '.stl{font-size:12px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:#1E3A8A;margin-bottom:6px}',
+    '.stt{display:block;font-size:18px;line-height:23px;font-weight:700;letter-spacing:-.18px}',
+    '.stg{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:32px;margin-top:24px;align-items:start}',
+    '.stp{display:flex;flex-direction:column;gap:12px}',
+    '.pc{background:#fff;border:1px solid #E4E4E7;border-radius:12px;padding:16px 20px 14px;transition:border-color .2s,box-shadow .2s}',
+    '.pc.on{border-color:#1E3A8A;box-shadow:0 0 0 3px rgba(30,58,138,.12)}.pc.k:hover{border-color:#A1A1AA}.pc.on.k:hover{border-color:#1E3A8A}',
+    '.pch{display:flex;align-items:center;gap:10px}',
+    '.pcn{font-size:12px;color:#71717A;white-space:nowrap;font-variant-numeric:tabular-nums}',
+    '.pch b{flex:1;min-width:0;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pct{height:26px;padding:0 12px;border-radius:999px;background:#F4F4F5;color:#18181B;font-size:12px;font-weight:500;letter-spacing:-.18px;line-height:26px;white-space:nowrap}',
+    '.pc p{margin:8px 0 0;font-size:14px;line-height:21px;color:#3F3F46}',
+    '.pcm{display:flex;gap:16px;margin-top:10px;font-size:12px;color:#71717A}.pcm span{display:flex;align-items:center;gap:6px}.pcm .dot{width:6px;height:6px}',
+    '.sah{display:flex;align-items:center;justify-content:space-between;height:28px;margin-bottom:8px;font-size:14px;font-weight:500;letter-spacing:-.21px}',
+    '.cnt{min-width:20px;height:20px;border-radius:10px;background:#F4F4F5;color:#3F3F46;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;letter-spacing:0}',
+    '.ac{display:flex;gap:12px;background:#fff;border:1px solid #E4E4E7;border-radius:12px;padding:12px 14px;margin-bottom:8px}',
+    '.aci{width:28px;height:28px;border-radius:8px;background:#EAF6EE;color:#16A34A;display:flex;align-items:center;justify-content:center;flex:none}',
+    '.ac p{margin:3px 0 0;font-size:14px;line-height:22px;color:#09090B}',
+    '.ac .chip{vertical-align:middle;margin-left:4px;position:relative;top:-1px}',
+    '.stb{position:absolute;left:0;right:0;bottom:0;height:73px;border-top:1px solid #E4E4E7;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 32px}',
+    '.stb div{min-width:0}.stb div span{display:block;font-size:12px;line-height:18px;color:#71717A}.stb b{display:block;font-size:14px;line-height:21px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.stgo{height:36px;padding:0 16px;border-radius:999px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;letter-spacing:-.21px;display:flex;align-items:center;gap:8px;flex:none}',
+    '.app.strip .stc{padding:24px}.app.strip .stg{grid-template-columns:minmax(0,1fr);gap:24px}.app.strip .stb{padding:0 24px}',
+    '.fab.up{bottom:89px}',   /* Strategize: the Alice button floats above the bar */
+    '@media (prefers-reduced-motion:reduce){.pane.in{animation:none}.bar,.tab,.node,.pill,.pc{transition:none}}'
   ].join('');
 
   /* ---------- markup ---------- */
@@ -417,7 +468,7 @@
       mi('info', 'Information') + mi('file-text', 'Documents', '<span class="n">6</span>') + mi('message-square', 'Ask alice') +
       mi('chart-network', 'Analysis') + '<div class="mg">Intelligence</div>' + mi('radar', 'Factual analysis', '', active === 'factual') +
       mi('book-open-check', 'Legal analysis') + '<div class="mg">Work</div>' +
-      mi('gallery-horizontal-end', 'Arguments') + mi('file-plus-corner', 'Document Generator', '', active === 'docgen') + '</div>';
+      mi('gallery-horizontal-end', 'Arguments', '', active === 'args') + mi('file-plus-corner', 'Document Generator', '', active === 'docgen') + '</div>';
   }
 
   /* where an edge runs between two nodes (graph units at 100%) */
@@ -615,7 +666,7 @@
     function si(icon, on) { return '<div class="si' + (on ? ' on' : '') + '">' + ic(icon, 16) + '</div>'; }
     return '<div class="smenu"><div class="sx">' + ic('panel-left-open', 16) + '</div><div class="sh">H</div>' +
       si('info') + si('file-text') + si('message-square') + si('chart-network') + '<i class="ss"></i>' +
-      si('radar', active === 'factual') + si('book-open-check') + '<i class="ss"></i>' + si('gallery-horizontal-end') + si('file-plus-corner', active === 'docgen') + '</div>';
+      si('radar', active === 'factual') + si('book-open-check') + '<i class="ss"></i>' + si('gallery-horizontal-end', active === 'args') + si('file-plus-corner', active === 'docgen') + '</div>';
   }
   /* the Rewrite screen of a drafted letter, as the Document Generator shows it: the letter with its source
      links on the left, the options it was written with on the right */
@@ -640,22 +691,46 @@
       row('library', 'Internal library') + row('landmark', 'External library') + '</div>' +
       '<div class="ofoot"><span class="ogo">' + ic('wand-sparkles', 16) + 'Rewrite</span></div></div></div></div></div></div>';
   }
+  /* the strategic paths: path cards on the left, the arguments behind the chosen path on the right, and the
+     chosen direction with its next step in a bar at the bottom */
+  function pathNo(i) { return 'Path 0' + (i + 1); }
+  function argsHTML(i) {
+    var args = STRAT.paths[i].args;
+    return '<div class="sah"><span>Arguments in this direction</span><span class="cnt">' + args.length + '</span></div>' + args.map(function (a) {
+      return '<div class="ac"><span class="aci">' + ic('messages-square', 15) + '</span><p>' + esc(a[0]) +
+        '<span class="chip">' + ic('file-text', 13, 'pdf') + esc(DOCS[a[1]]) + '</span></p></div>';
+    }).join('');
+  }
+  function strategyHTML() {
+    var risk = { medium: COL.uncertain, low: COL.client };
+    return '<div class="st"><div class="stc"><div class="sth"><div><div class="stl">' + esc(STRAT.kicker) + '</div><b class="stt">' + esc(STRAT.title) + '</b></div>' +
+      '<div class="tg"><span>Objective view</span><span class="on">Client perspective</span></div></div>' +
+      '<div class="stg"><div class="stp">' + STRAT.paths.map(function (p, i) {
+        var n = p.args.length;
+        return '<div class="pc k' + (i ? '' : ' on') + '" data-path="' + i + '"><div class="pch"><span class="pcn">' + pathNo(i) + '</span><b>' + esc(p.title) + '</b>' +
+          '<span class="pct">' + p.tag + '</span></div><p>' + esc(p.text) + '</p><div class="pcm"><span><i class="dot" style="background:' + risk[p.risk] + '"></i>Risk: ' + p.risk +
+          '</span><span>' + n + (n === 1 ? ' argument' : ' arguments') + '</span></div></div>';
+      }).join('') + '</div><div data-args>' + argsHTML(0) + '</div></div></div>' +
+      '<div class="stb"><div><span>Chosen direction</span><b data-chosen>' + pathNo(0) + ' · ' + esc(STRAT.paths[0].title) + '</b></div>' +
+      '<span class="stgo">' + ic('wand-sparkles', 16) + 'Draft the arguments</span></div></div>';
+  }
   function appHTML(view) {
-    var exec = view === 'execute';
+    var exec = view === 'execute', strat = view === 'strategize', active = exec ? 'docgen' : strat ? 'args' : 'factual';
     return '<div class="app">' + railHTML() +
-      topHTML(exec ? ['Cases', 'Harry Logistics', 'Document Generator', LETTER.name] : ['Cases', 'Harry Logistics', 'Factual analysis']) +
-      menuHTML(exec ? 'docgen' : 'factual') + stripHTML(exec ? 'docgen' : 'factual') + '<div class="main">' +
-      (exec ? rewriteHTML() : canvasHTML() + panelHTML()) + '<div class="fab">' + logo('f') + '</div></div></div>';
+      topHTML(exec ? ['Cases', 'Harry Logistics', 'Document Generator', LETTER.name] : strat ? ['Cases', 'Harry Logistics', 'Arguments'] : ['Cases', 'Harry Logistics', 'Factual analysis']) +
+      menuHTML(active) + stripHTML(active) + '<div class="main">' +
+      (exec ? rewriteHTML() : strat ? strategyHTML() : canvasHTML() + panelHTML()) + '<div class="fab' + (strat ? ' up' : '') + '">' + logo('f') + '</div></div></div>';
   }
 
   /* ---------- behaviour ---------- */
   function mount(host) {
     if (host.shadowRoot) return;
-    var view = (host.getAttribute('data-alice-mockup') || '').toLowerCase() === 'execute' ? 'execute' : 'understand';
+    var asked = (host.getAttribute('data-alice-mockup') || '').toLowerCase();
+    var view = asked === 'execute' || asked === 'strategize' ? asked : 'understand';
     var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style>' + appHTML(view);
     if (!host.hasAttribute('role')) host.setAttribute('role', 'img');
-    if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', view === 'execute' ? LETTER.label : CASE.label);
+    if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', view === 'execute' ? LETTER.label : view === 'strategize' ? STRAT.label : CASE.label);
     if (!host.hasAttribute('data-nosnippet')) host.setAttribute('data-nosnippet', '');
 
     var $ = function (s) { return root.querySelector(s); };
@@ -718,16 +793,23 @@
       root.querySelector('[data-rels]').innerHTML = relRows(id);
       root.querySelector('[data-rel-detail]').innerHTML = relDetail(id);
     }
+    /* Strategize: choosing a path shows its arguments and makes it the chosen direction */
+    function setPath(i) {
+      [].forEach.call(root.querySelectorAll('[data-path]'), function (c, j) { c.classList.toggle('on', j === i); });
+      root.querySelector('[data-args]').innerHTML = argsHTML(i);
+      root.querySelector('[data-chosen]').textContent = pathNo(i) + ' · ' + STRAT.paths[i].title;
+    }
 
     /* clicks: tabs, parties and lines on the map, rows in the lists */
     root.addEventListener('click', function (ev) {
-      var el = ev.target.closest('[data-tab],[data-node],[data-edge],[data-actor],[data-rel]');
+      var el = ev.target.closest('[data-tab],[data-node],[data-edge],[data-actor],[data-rel],[data-path]');
       if (!el) return;
       if (el.dataset.tab) setTab(el.dataset.tab);
       else if (el.dataset.node) { setActor(el.dataset.node); setTab('actors'); }
       else if (el.dataset.edge) { setRel(el.dataset.edge); setTab('relations'); }
       else if (el.dataset.actor) setActor(el.dataset.actor);
       else if (el.dataset.rel) setRel(el.dataset.rel);
+      else if (el.dataset.path) setPath(+el.dataset.path);
     });
 
     layout();
