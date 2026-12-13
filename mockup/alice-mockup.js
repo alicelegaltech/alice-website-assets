@@ -1,7 +1,10 @@
 /*! Alice website: app mockups. github.com/alicelegaltech/alice-website-assets
-    Draws a coded copy of the Alice app (the factual analysis of a case) inside every element with
-    data-alice-mockup="understand", so it stays sharp at any size and the tabs can be clicked.
-    In a small element it shows the app's own tablet layout, with the case menu as a strip of icons.
+    Draws a coded copy of the Alice app inside every element with data-alice-mockup, so it stays sharp at
+    any size: "understand" is the factual analysis of a case (its tabs can be clicked), "execute" is the
+    Rewrite screen of a letter Alice drafted in the Document Generator: the letter with its sources, next to
+    the options it was written with (the submission it answers, instructions, sources).
+    In a small element it shows the app's own tablet layout, with the case menu as a strip of icons; there the
+    app puts the options under the letter, so "execute" shows the place where the letter ends and they begin.
     The case is fictional (Harry Logistics) and the text is English.
     Anything inside the element (the still image) stays as the fallback until this file has run.
     The drawing is hidden from screen readers and search snippets: the element gets role="img" and one
@@ -17,7 +20,7 @@
   var NW = 224, NH = 58; /* a node on the case map at 100% */
 
   /* ---------- icons ---------- */
-  var ICONS = {"book-open-check":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4\"/><path d=\"M6 12H2\"/><path d=\"M12 6V2\"/><path d=\"M12 22v-4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","file-plus-corner":"<path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M14 19h6\"/><path d=\"M17 16v6\"/>","file-question-mark":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 17h.01\"/><path d=\"M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","gallery-horizontal-end":"<path d=\"M2 7v10\"/><path d=\"M6 5v14\"/><rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","maximize-2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","message-square":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>"};
+  var ICONS = {"arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","book-open-check":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4\"/><path d=\"M6 12H2\"/><path d=\"M12 6V2\"/><path d=\"M12 22v-4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","file-plus-corner":"<path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M14 19h6\"/><path d=\"M17 16v6\"/>","file-question-mark":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 17h.01\"/><path d=\"M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","gallery-horizontal-end":"<path d=\"M2 7v10\"/><path d=\"M6 5v14\"/><rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","maximize-2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","message-square":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>"};
   function ic(name, size, extra) {
     return '<svg class="ic' + (extra ? ' ' + extra : '') + '" width="' + size + '" height="' + size +
       '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"' +
@@ -159,6 +162,29 @@
     ],
     openFilters: [['Status', [['Open', 17, COL.uncertain, true], ['Resolved', 0, COL.resolved], ['Unavailable', 0, COL.unavailable]]],
       ['Kind', [['Documents', 8], ['Questions', 9]]], ['Importance', []]]
+  };
+
+  /* the letter Alice drafted for the case in the Document Generator (Execute), on its Rewrite screen.
+     [[n]] marks where the app links a passage to its sources. */
+  var LETTER = {
+    label: 'The Alice app: a rebuttal letter that Alice drafted from the analysis of a case, with its sources, next to the options to rewrite it.',
+    name: 'Rebuttal', type: 'Rebuttal Letter',
+    head: ['[Place], [date]', ['To', 'Harry Logistics Nederland B.V.', '[Address]'], 'BY REGISTERED MAIL AND EMAIL', 'Dear Sir or Madam,'],
+    body: [
+      'I write on behalf of my client, ADA Concept & Support N.V., about the rail transport of electric motors from China to Belgium, and in reply to your email of 27 February 2025, in which you state that my client will be held liable for all costs Harry Logistics incurs because of the situation with the containers. [[1…3]]',
+      'The facts are as follows. On 14 October 2024 my client booked super-express rail transport with you, and Mr Bas Mulder confirmed the order on your behalf. [[4]] [[5]] Before departure, my client’s Chinese supplier warned that transit through Russia could be blocked. [[6]] On 25 October 2024 my client asked you in writing to check whether the reported additional Russian controls were correct. [[7]] Your answer, that the measure had already taken effect on 20 October, only came after the train had left. [[8]] The containers were then held for inspection, and their return to China came up. [[9]]',
+      'You take the position that Harry Logistics pointed out the risk, that it was up to my client to decide whether to accept it, and that the goods were classified as dual-use under Russian rules. [[10]] [[11]] My client disputes this. As a professional freight forwarder, Harry Logistics had to assess the risk it was asked about and inform its principal in time. An answer that arrives after departure leaves no decision to take.',
+      'Nor can you rely on the limitations in your earlier quotation. [[12]] The new booking was confirmed with its own order confirmation, which my client regards as the only contractual document for this transport. [[13]]',
+      'My client therefore rejects your claim for the container costs. It holds Harry Logistics liable for the damage caused by the late delivery, including the cost of the urgent air shipment of other motors it needed to supply its end customer. [[14]]',
+      'My client remains open to discussing an amicable solution, provided that Harry Logistics acknowledges its responsibility in principle.',
+      'This letter is sent under reservation of all rights and without any prejudicial admission.'
+    ],
+    end: ['Yours faithfully,', ['[Lawyer’s name]', 'Counsel for ADA Concept & Support N.V.']],
+    sources: 5,
+    /* the options on the right of the Rewrite screen */
+    submission: 'FW Eurasia rail - ADA zendingen in Rusland Kazachstan #G2505005#.msg (2).pdf',
+    instructions: 'Firm but open to a settlement. Stress that Harry Logistics only flagged the new measure after departure.',
+    parties: HL
   };
 
   /* ---------- styles ---------- */
@@ -336,7 +362,35 @@
     '.rline{flex:1;position:relative;height:2px;border-top:2px solid #A1A1AA;margin:0 -1px}.rline.d{border-top:2px dotted #A1A1AA}',
     '.rline em{position:absolute;left:50%;top:-14px;transform:translateX(-50%);height:26px;padding:0 10px;border:1px solid #E4E4E7;border-radius:999px;background:#fff;font-style:normal;font-size:11.5px;line-height:24px;white-space:nowrap}',
     '.dtext{margin:16px 0 0;font-size:14px;line-height:21px}',
-    '.srcs .chip .ic{color:#DC2626}',
+    '.srcs .chip .pdf{color:#DC2626}',
+    /* Document Generator: the Rewrite screen of a drafted letter */
+    '.rw{position:absolute;inset:0;background:#FAFAFA;overflow:hidden}',
+    '.rwh{height:61px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#fff;border-bottom:1px solid #D4D4D8}',
+    '.bk{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#09090B;flex:none}',
+    '.rwt{font-size:18px;line-height:23px;font-weight:700;white-space:nowrap}',
+    '.tg{margin-left:auto;height:36px;padding:4px;border-radius:999px;background:#F4F4F5;display:flex;gap:4px}',
+    '.tg span{height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;line-height:28px;letter-spacing:-.18px;color:#71717A}',
+    '.tg .on{background:#1E3A8A;color:#fff}',
+    '.rwc{position:absolute;left:0;right:0;top:61px;bottom:0;overflow:hidden;padding:24px 32px}',
+    '.rwg{display:grid;grid-template-columns:minmax(0,1fr) 416px;gap:16px;align-items:stretch}',
+    '.app.strip .rwc{padding:24px}.app.strip .rwg{grid-template-columns:minmax(0,1fr)}',
+    '.rwl,.rwo{background:#fff;border:1px solid #D4D4D8;border-radius:12px;padding:16px;min-width:0}',
+    '.rwl{font-size:14px;line-height:21px;color:#09090B}',
+    '.rwl p{margin:0 0 8px}',
+    '.rc{vertical-align:baseline;position:relative;top:-.5em;margin:0}',
+    '.rwl .srcs{margin-top:8px}.rwl .chip{border-color:#D4D4D8;padding:0 8px}',
+    '.rwf{display:flex;flex-direction:column;gap:24px}',
+    '.og{display:flex;flex-direction:column;gap:8px}',
+    '.ol{font-size:14px;font-weight:500;line-height:14px;letter-spacing:-.21px}',
+    '.mut{color:#71717A}',
+    '.osel{height:39px;border:1px solid #D4D4D8;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 16px 0 12px;font-size:14px}',
+    '.osel span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ota{height:96px;border:1px solid #D4D4D8;border-radius:12px;padding:8px 12px;font-size:14px;line-height:21px;letter-spacing:-.21px;overflow:hidden}',
+    '.orow{height:36px;border:1px solid #D4D4D8;border-radius:999px;display:flex;align-items:center;gap:6px;padding:0 16px 0 22px;font-size:14px;font-weight:500;letter-spacing:-.21px}',
+    '.orow b{font-weight:500;flex:none;white-space:nowrap}',
+    '.orow em{flex:1;min-width:0;text-align:right;font-size:12px;font-style:italic;font-weight:400;letter-spacing:0;color:#71717A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ofoot{border-top:1px solid #D4D4D8;padding-top:20px;display:flex;justify-content:flex-end}',
+    '.ogo{height:40px;padding:0 16px;border-radius:999px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;letter-spacing:-.21px;display:flex;align-items:center;gap:8px}',
     '@media (prefers-reduced-motion:reduce){.pane.in{animation:none}.bar,.tab,.node,.pill{transition:none}}'
   ].join('');
 
@@ -348,20 +402,22 @@
       return '<div class="ritem' + (it[2] ? ' on' : '') + '">' + ic(it[0], 20) + '<span>' + it[1] + '</span></div>';
     }).join('') + '<div class="rfoot"><div class="orb">' + logo('o') + '</div><div class="me"><div class="av">D<i>···</i></div></div></div></div>';
   }
-  function topHTML() {
-    return '<div class="top"><div class="crumbs">Cases' + ic('chevron-right', 14) + 'Harry Logistics' + ic('chevron-right', 14) +
-      '<b>Factual analysis</b></div><div class="search">' + ic('search', 15) + '<span>Search…</span><i class="kbd">⌘K</i></div></div>';
+  function topHTML(crumbs) {
+    var last = crumbs.length - 1;
+    return '<div class="top"><div class="crumbs">' + crumbs.map(function (c, i) {
+      return i === last ? '<b>' + esc(c) + '</b>' : esc(c) + ic('chevron-right', 14);
+    }).join('') + '</div><div class="search">' + ic('search', 15) + '<span>Search…</span><i class="kbd">⌘K</i></div></div>';
   }
-  function menuHTML() {
+  function menuHTML(active) {
     function mi(icon, name, extra, on) {
       return '<div class="mi' + (on ? ' on' : '') + '">' + ic(icon, 16) + '<span>' + name + '</span>' + (extra || '') + '</div>';
     }
     return '<div class="menu"><div class="mtop">' + ic('panel-left-close', 16) + '</div>' +
       '<div class="case"><div class="h">H</div><div class="t"><b>Harry Logistics</b><span>Pre-proceedings</span></div>' + ic('chevrons-up-down', 16) + '</div>' +
       mi('info', 'Information') + mi('file-text', 'Documents', '<span class="n">6</span>') + mi('message-square', 'Ask alice') +
-      mi('chart-network', 'Analysis') + '<div class="mg">Intelligence</div>' + mi('radar', 'Factual analysis', '', 1) +
+      mi('chart-network', 'Analysis') + '<div class="mg">Intelligence</div>' + mi('radar', 'Factual analysis', '', active === 'factual') +
       mi('book-open-check', 'Legal analysis') + '<div class="mg">Work</div>' +
-      mi('gallery-horizontal-end', 'Arguments') + mi('file-plus-corner', 'Document Generator') + '</div>';
+      mi('gallery-horizontal-end', 'Arguments') + mi('file-plus-corner', 'Document Generator', '', active === 'docgen') + '</div>';
   }
 
   /* where an edge runs between two nodes (graph units at 100%) */
@@ -511,7 +567,7 @@
     return '<div class="dh"><span class="dav">' + ic('link-2', 16) + '</span><div class="dt"><h4>' + esc(a.name + ' – ' + b.name) + '</h4><p>' + esc(r.label) + '</p></div>' + buttons() + '</div>' +
       '<div class="rmini">' + n(a, r.aRole) + '<div class="rline' + (r.type === 'Contractual' ? '' : ' d') + '"><em>' + r.type + '</em></div>' + n(b, r.bRole) + '</div>' +
       '<p class="dtext">' + esc(r.text) + r.cite.map(function (c) { return '<span class="cite">[' + c + ']</span>'; }).join('') + '</p>' +
-      '<div class="srcs">Sources:' + r.src.map(function (s) { return '<span class="chip">' + ic('file-text', 13) + esc(s) + '</span>'; }).join('') + '</div>';
+      '<div class="srcs">Sources:' + r.src.map(function (s) { return '<span class="chip">' + ic('file-text', 13, 'pdf') + esc(s) + '</span>'; }).join('') + '</div>';
   }
   function relationsHTML() {
     return '<div class="pane" data-pane="relations">' + toolbar('Search relations', 'Add relation', true) +
@@ -555,28 +611,56 @@
       '<div class="pbody">' + overviewHTML() + factsHTML() + actorsHTML() + relationsHTML() + procedureHTML() + positionsHTML() + openHTML() + '</div></div>';
   }
   /* the case menu as the app shows it below 1024 pixels: icons only */
-  function stripHTML() {
+  function stripHTML(active) {
     function si(icon, on) { return '<div class="si' + (on ? ' on' : '') + '">' + ic(icon, 16) + '</div>'; }
     return '<div class="smenu"><div class="sx">' + ic('panel-left-open', 16) + '</div><div class="sh">H</div>' +
       si('info') + si('file-text') + si('message-square') + si('chart-network') + '<i class="ss"></i>' +
-      si('radar', 1) + si('book-open-check') + '<i class="ss"></i>' + si('gallery-horizontal-end') + si('file-plus-corner') + '</div>';
+      si('radar', active === 'factual') + si('book-open-check') + '<i class="ss"></i>' + si('gallery-horizontal-end') + si('file-plus-corner', active === 'docgen') + '</div>';
   }
-  function appHTML() {
-    return '<div class="app">' + railHTML() + topHTML() + menuHTML() + stripHTML() + '<div class="main">' + canvasHTML() + panelHTML() +
-      '<div class="fab">' + logo('f') + '</div></div></div>';
+  /* the Rewrite screen of a drafted letter, as the Document Generator shows it: the letter with its source
+     links on the left, the options it was written with on the right */
+  function rewriteHTML() {
+    function cited(s) { return esc(s).replace(/\[\[([^\]]+)\]\]/g, '<span class="cite rc">[$1]</span>'); }
+    function p(x, tail) {
+      return '<p' + (tail ? ' data-tail' : '') + '>' + (typeof x === 'string' ? cited(x) : x.map(esc).join('<br>')) + '</p>';
+    }
+    function row(icon, name, value) {
+      return '<div class="orow">' + ic(icon, 16) + '<b>' + name + '</b><em>' + esc(value || '') + '</em>' + ic('chevron-down', 16, 'mut') + '</div>';
+    }
+    return '<div class="rw"><div class="rwh"><span class="bk">' + ic('arrow-left', 16) + '</span><b class="rwt">' + LETTER.type + '</b>' +
+      '<div class="tg"><span class="on">Rewrite</span><span>Edit</span></div></div>' +
+      '<div class="rwc"><div class="rwg"><div class="rwl">' +
+      LETTER.head.map(function (x) { return p(x); }).join('') + LETTER.body.map(function (x) { return p(x); }).join('') +
+      LETTER.end.map(function (x, i) { return p(x, i === 0); }).join('') +
+      '<div class="srcs">Sources:<span class="chip">' + LETTER.sources + ' sources' + ic('chevron-down', 13) + '</span></div></div>' +
+      '<div class="rwo"><div class="rwf">' +
+      '<div class="og"><span class="ol">Opposing submission</span><div class="osel"><span>' + esc(LETTER.submission) + '</span>' + ic('chevron-down', 16, 'mut') + '</div></div>' +
+      '<div class="og"><span class="ol">Instructions</span><div class="ota">' + esc(LETTER.instructions) + '</div></div>' +
+      '<div class="og"><span class="ol">Sources</span>' + row('file-text', 'Case documents', 'All selected') + row('users', 'Opposing parties', LETTER.parties) +
+      row('library', 'Internal library') + row('landmark', 'External library') + '</div>' +
+      '<div class="ofoot"><span class="ogo">' + ic('wand-sparkles', 16) + 'Rewrite</span></div></div></div></div></div></div>';
+  }
+  function appHTML(view) {
+    var exec = view === 'execute';
+    return '<div class="app">' + railHTML() +
+      topHTML(exec ? ['Cases', 'Harry Logistics', 'Document Generator', LETTER.name] : ['Cases', 'Harry Logistics', 'Factual analysis']) +
+      menuHTML(exec ? 'docgen' : 'factual') + stripHTML(exec ? 'docgen' : 'factual') + '<div class="main">' +
+      (exec ? rewriteHTML() : canvasHTML() + panelHTML()) + '<div class="fab">' + logo('f') + '</div></div></div>';
   }
 
   /* ---------- behaviour ---------- */
   function mount(host) {
     if (host.shadowRoot) return;
+    var view = (host.getAttribute('data-alice-mockup') || '').toLowerCase() === 'execute' ? 'execute' : 'understand';
     var root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + CSS + '</style>' + appHTML();
+    root.innerHTML = '<style>' + CSS + '</style>' + appHTML(view);
     if (!host.hasAttribute('role')) host.setAttribute('role', 'img');
-    if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', CASE.label);
+    if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', view === 'execute' ? LETTER.label : CASE.label);
     if (!host.hasAttribute('data-nosnippet')) host.setAttribute('data-nosnippet', '');
 
     var $ = function (s) { return root.querySelector(s); };
     var app = $('.app'), cv = $('.cv'), graph = $('.cv .graph'), zoomLabel = $('.zoom span'), panel = $('.panel'), bar = $('.bar');
+    var rwc = $('.rwc'), tail = $('[data-tail]');
     var current = 'overview';
 
     /* fit the drawing to the element: the app keeps its width and takes the element's height */
@@ -589,6 +673,10 @@
       app.style.width = DW + 'px';
       app.style.height = H + 'px';
       app.style.transform = 'scale(' + s + ')';
+      /* the Rewrite screen: in the tablet layout the app stacks the options under the letter, so show where
+         the letter ends and they begin (the app's own view, scrolled down) */
+      if (rwc) { rwc.scrollTop = strip && tail ? Math.max(0, tail.offsetTop - 8) : 0; return; }
+      if (!cv) return;                          /* the rest is for the case map */
       var mainH = H - TOP, cvH = Math.round(Math.min(Math.max(mainH * (strip ? 0.55 : 0.472), 230), 440));
       cv.style.height = cvH + 'px';
       panel.style.top = cvH + 'px';
@@ -645,9 +733,9 @@
     layout();
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(host);
     else window.addEventListener('resize', layout);
-    if (document.fonts) {
-      if (document.fonts.ready) document.fonts.ready.then(function () { moveBar(false); });
-      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { moveBar(false); });
+    if (document.fonts) {                       /* text measures change once the fonts are in */
+      if (document.fonts.ready) document.fonts.ready.then(layout);
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', layout);
     }
   }
 
