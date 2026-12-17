@@ -1,4 +1,4 @@
-/*! Alice website: app mockups v1.10.1. github.com/alicelegaltech/alice-website-assets
+/*! Alice website: app mockups v1.11.0. github.com/alicelegaltech/alice-website-assets
     Draws a coded copy of the Alice app inside every element with data-alice-mockup, so it stays sharp at any
     size. The case is fictional (Harry Logistics) and the text is English.
     The whole app (rail, case menu and a page), for wide frames:
@@ -7,18 +7,23 @@
       "execute"     the Rewrite screen of a letter Alice drafted in the Document Generator
     One page of the app, without the rail and the case menu, drawn narrower so the text stays larger:
       "facts"      the factual analysis scrolled to its tabs, on Facts
-      "legal"      the legal analysis scrolled to its tabs, on Claims
-      "map"        the case map, with the relations under it
+      "legal"      the legal analysis, on Claims
+      "map"        the case map on the whole page, with the tabs at the bottom (the app's full view of the map)
       "ask"        Ask Alice: a question and the answer with its sources (plays once, when first shown)
       "strategy"   the Strategy page on its own
       "argument"   an argument with its draft, reasoning and counter-argument
       "rewrite"    the Rewrite screen of the drafted letter
       "templates"  the Document Generator with the firm's own template folders
     Options on the element: data-alice-tab="…" picks the tab it starts on, and switches it when changed
-    (strategy: paths, strengthen, next; legal: assessment, claims, questions; facts and map: overview, facts,
-    actors, relations, procedure, positions, open); data-alice-explore lets the visitor scroll inside the drawing
-    after clicking it, until the pointer leaves or they tap elsewhere; the event "alice-mockup:play" on the
-    element replays the Ask Alice answer.
+    (strategy: paths, strengthen, next; legal: assessment, claims, questions, or criteria for the legal
+    questions scrolled to the criteria of the chosen question; understand and facts: overview, facts, actors,
+    relations, procedure, positions, open); data-alice-app draws any one-page view inside the whole app;
+    data-alice-explore lets the visitor scroll inside the drawing after clicking it, until the pointer leaves or
+    they tap elsewhere; the event "alice-mockup:play" on the element replays the Ask Alice answer.
+    On the map a click on a party or a relation puts it in focus, as in the app: it stays, with the parties and
+    lines it connects, the rest fades, and the counts in the tabs show what belongs to it. On the analysis page
+    the panel also shows its details; on "map" the panel stays down. A second click, a click on the map or the
+    × next to its name shows everyone again.
     In a small element the whole app shows the app's tablet layout, with the case menu as a strip of icons.
     Anything inside the element (the still image) stays as the fallback until the drawing is made, which
     happens when the element comes near the screen.
@@ -40,7 +45,7 @@
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- icons ---------- */
-  var ICONS = {"arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","arrow-up":"<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>","book-open-check":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4\"/><path d=\"M6 12H2\"/><path d=\"M12 6V2\"/><path d=\"M12 22v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","file-plus-corner":"<path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M14 19h6\"/><path d=\"M17 16v6\"/>","file-question-mark":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 17h.01\"/><path d=\"M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3\"/>","file-search":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"11.5\" cy=\"14.5\" r=\"2.5\"/><path d=\"M13.3 16.3 15 18\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","files":"<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\"/><path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","gallery-horizontal-end":"<path d=\"M2 7v10\"/><path d=\"M6 5v14\"/><rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"/>","gavel":"<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\"/><path d=\"m16 16 6-6\"/><path d=\"m21.5 10.5-8-8\"/><path d=\"m8 8 6-6\"/><path d=\"m8.5 7.5 8 8\"/>","git-branch":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","loader-circle":"<path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","maximize-2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","message-square":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","pen-line":"<path d=\"M13 21h8\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","reply":"<path d=\"M20 18v-2a4 4 0 0 0-4-4H4\"/><path d=\"m9 17-5-5 5-5\"/>","route":"<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","scale":"<path d=\"M12 3v18\"/><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M7 21h10\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","square-pen":"<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>"};
+  var ICONS = {"arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","arrow-up":"<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>","book-open-check":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4\"/><path d=\"M6 12H2\"/><path d=\"M12 6V2\"/><path d=\"M12 22v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","file-plus-corner":"<path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M14 19h6\"/><path d=\"M17 16v6\"/>","file-question-mark":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 17h.01\"/><path d=\"M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3\"/>","file-search":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"11.5\" cy=\"14.5\" r=\"2.5\"/><path d=\"M13.3 16.3 15 18\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","files":"<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\"/><path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","gallery-horizontal-end":"<path d=\"M2 7v10\"/><path d=\"M6 5v14\"/><rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"/>","gavel":"<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\"/><path d=\"m16 16 6-6\"/><path d=\"m21.5 10.5-8-8\"/><path d=\"m8 8 6-6\"/><path d=\"m8.5 7.5 8 8\"/>","git-branch":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","loader-circle":"<path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","maximize-2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","message-square":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","pen-line":"<path d=\"M13 21h8\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","reply":"<path d=\"M20 18v-2a4 4 0 0 0-4-4H4\"/><path d=\"m9 17-5-5 5-5\"/>","route":"<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","scale":"<path d=\"M12 3v18\"/><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M7 21h10\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","square-pen":"<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>"};
   function ic(name, size, extra) {
     return '<svg class="ic' + (extra ? ' ' + extra : '') + '" width="' + size + '" height="' + size +
       '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"' +
@@ -60,6 +65,7 @@
 
   /* ---------- the case (fictional) ---------- */
   var ADA = 'ADA Concept & Support N.V.', HL = 'Harry Logistics Nederland B.V.', SUP = 'ADA’s Chinese supplier';
+  var ANOUK = 'Anouk Visser', BAS = 'Bas Mulder', SOFIE = 'Sofie Claes', HANNE = 'Hanne Ada';
   var COL = { agreed: '#4A74B4', uncertain: '#E5A536', disputed: '#9E1C14', client: '#16A34A', opp: '#EF4444',
     other: '#71717A', contract: '#8A8F4F', otherRel: '#D0D2B9', pre: '#B9D2C9', proc: '#4F8F79',
     resolved: '#4A74B4', unavailable: '#D4D4D8' };
@@ -67,20 +73,28 @@
   var CASE = {
     label: 'The Alice app: the factual analysis of a case, with the parties and their relations on a map and tabs for the facts, actors, relations, procedure, positions and open items.',
     tabs: [
-      { id: 'overview', name: 'Overview' }, { id: 'facts', name: 'Facts', n: 23 },
-      { id: 'actors', name: 'Actors', n: 26 }, { id: 'relations', name: 'Relations', n: 10 },
-      { id: 'procedure', name: 'Procedure', n: 6 }, { id: 'positions', name: 'Positions', n: 4 },
-      { id: 'open', name: 'Open items', n: 17 }
+      { id: 'overview', name: 'Overview' }, { id: 'facts', name: 'Facts', n: 105 },
+      { id: 'actors', name: 'Actors', n: 32 }, { id: 'relations', name: 'Relations', n: 14 },
+      { id: 'procedure', name: 'Procedure', n: 8 }, { id: 'positions', name: 'Positions', n: 10 },
+      { id: 'open', name: 'Open items', n: 19 }
     ],
+    /* the map, as the app now draws it for this case: the parties, and the people who act for them */
     nodes: {
-      sup: { x: 0, y: 0, name: SUP, role: 'supplier', kind: 'other' },
-      harry: { x: 512, y: 0, name: HL, role: 'Opponent · freight forwarder', kind: 'opp' },
-      ada: { x: 256, y: 194, name: ADA, role: 'Client · principal', kind: 'client' }
+      anouk: { x: 210, y: 0, name: ANOUK, role: 'Logistics manager', kind: 'other' },
+      bas: { x: 630, y: 0, name: BAS, role: 'Logistics representative', kind: 'other' },
+      harry: { x: 420, y: 160, name: HL, role: 'Opponent · Logistics provider', kind: 'opp' },
+      sofie: { x: 0, y: 320, name: SOFIE, role: 'Coordinator', kind: 'other' },
+      ada: { x: 420, y: 320, name: ADA, role: 'Client · Customer', kind: 'client' },
+      hanne: { x: 840, y: 320, name: HANNE, role: 'Representative', kind: 'other' },
+      sup: { x: 420, y: 480, name: SUP, role: 'Supplier', kind: 'other' }
     },
     edges: [
-      { id: 'report', from: 'sup', to: 'harry', dash: true, label: 'Report of blocking risk' },
-      { id: 'warning', from: 'sup', to: 'ada', dash: true, label: 'Warning about transport risk' },
-      { id: 'transport', from: 'harry', to: 'ada', dash: false, label: 'Transport assignment and mutual claims' }
+      { id: 'rep1', from: 'anouk', to: 'harry', dash: true, label: 'Representation' },
+      { id: 'rep2', from: 'bas', to: 'harry', dash: true, label: 'Representation' },
+      { id: 'rail', from: 'harry', to: 'ada', dash: false, label: 'Rail transport' },
+      { id: 'coord', from: 'sofie', to: 'ada', dash: true, label: 'Project coordination' },
+      { id: 'rep3', from: 'ada', to: 'hanne', dash: true, label: 'Representation' },
+      { id: 'supply', from: 'ada', to: 'sup', dash: true, label: 'Supply relationship' }
     ],
     summary: {
       paras: [
@@ -94,21 +108,22 @@
       ]
     },
     glance: [
-      { name: 'Relevant facts', icon: 'calendar-clock', tint: 'blue', n: 23,
-        parts: [['Agreed', 17, COL.agreed], ['Uncertain', 6, COL.uncertain], ['Disputed', 0, COL.disputed]] },
-      { name: 'Actors', icon: 'users', tint: 'grey', n: 26,
-        parts: [['Client side', 1, COL.client], ['Opposing side', 1, COL.opp], ['Other', 24, COL.other]] },
-      { name: 'Relations', icon: 'waypoints', tint: 'olive', n: 10,
-        parts: [['Contractual', 1, COL.contract], ['Other relation', 9, COL.otherRel]] },
-      { name: 'Procedure', icon: 'landmark', tint: 'green', n: 6,
-        parts: [['Pre-procedural', 6, COL.pre], ['Procedural', 0, COL.proc]] },
-      { name: 'Positions', icon: 'flag', tint: 'blue', n: 4,
-        parts: [['Agreed', 2, COL.agreed], ['Uncertain', 1, COL.uncertain], ['Disputed', 1, COL.disputed]] },
-      { name: 'Open items', icon: 'file-question-mark', tint: 'red', n: 17,
-        parts: [['Open', 17, COL.uncertain], ['Resolved', 0, COL.resolved], ['Unavailable', 0, COL.unavailable]] }
+      { name: 'Relevant facts', icon: 'calendar-clock', tint: 'blue', n: 105,
+        parts: [['Agreed', 78, COL.agreed], ['Uncertain', 21, COL.uncertain], ['Disputed', 6, COL.disputed]] },
+      { name: 'Actors', icon: 'users', tint: 'grey', n: 32,
+        parts: [['Client side', 1, COL.client], ['Opposing side', 1, COL.opp], ['Other', 30, COL.other]] },
+      { name: 'Relations', icon: 'waypoints', tint: 'olive', n: 14,
+        parts: [['Contractual', 2, COL.contract], ['Other relation', 12, COL.otherRel]] },
+      { name: 'Procedure', icon: 'landmark', tint: 'green', n: 8,
+        parts: [['Pre-procedural', 8, COL.pre], ['Procedural', 0, COL.proc]] },
+      { name: 'Positions', icon: 'flag', tint: 'blue', n: 10,
+        parts: [['Agreed', 4, COL.agreed], ['Uncertain', 3, COL.uncertain], ['Disputed', 3, COL.disputed]] },
+      { name: 'Open items', icon: 'file-question-mark', tint: 'red', n: 19,
+        parts: [['Open', 19, COL.uncertain], ['Resolved', 0, COL.resolved], ['Unavailable', 0, COL.unavailable]] }
     ],
-    /* facts per month, May 2023 to May 2025: [agreed, uncertain] */
-    factMonths: { start: [2023, 4], count: 25, data: { 0: [2, 0], 17: [4, 4], 18: [1, 0], 19: [1, 0], 21: [2, 1], 22: [1, 0], 24: [1, 0] },
+    /* facts per month, May 2023 to May 2025: [agreed, uncertain, disputed] */
+    factMonths: { start: [2023, 4], count: 25, data: { 0: [6, 1, 0], 1: [2, 0, 0], 5: [1, 0, 0], 11: [2, 0, 0], 15: [1, 1, 0],
+      16: [3, 0, 0], 17: [16, 6, 2], 18: [9, 3, 1], 19: [8, 2, 0], 20: [6, 2, 1], 21: [9, 3, 1], 22: [6, 2, 1], 23: [3, 1, 0], 24: [6, 0, 0] },
       ticks: { 2: 'Jul 2023', 8: 'Jan 2024', 14: 'Jul', 20: 'Jan 2025' } },
     facts: [
       ['May 2023', [
@@ -123,6 +138,7 @@
         ['25 Oct 2024', 'agreed', 'Sofie Claes asked Anouk Visser to check whether the report about additional Russian controls on rail shipments was correct, and pointed out that products of the manufacturer in Ningbo were on the watchlist.'],
         ['29 Oct 2024', 'agreed', 'Anouk Visser replied that the measure had taken effect on 20 October and that the customer had to decide whether to accept the risk of inspection or seizure.'],
         ['29 Oct 2024', 'uncertain', 'According to ADA, the train had already left at 00:00 when Harry Logistics’ reply came.'],
+        ['29 Oct 2024', 'disputed', 'Harry Logistics states that ADA chose to let the shipments leave despite the risk; ADA states that it had no answer before departure.'],
         ['30 Oct 2024', 'uncertain', 'According to Harry Logistics, the cargo was classified as dual-use goods under the Russian rules.']
       ]],
       ['November 2024', [
@@ -143,46 +159,67 @@
         ['6 May 2025', 'agreed', 'Harry Logistics reported that both containers had been released and that the goods were on their way to Belgium.']
       ]]
     ],
-    factFilters: [['Status', [['Disputed', 0, COL.disputed], ['Uncertain', 6, COL.uncertain], ['Agreed', 17, COL.agreed], ['No date', 6, '#D4D4D8']]],
-      ['Source document', [['FW Booking confirmation LCL rai…', 8], ['FW Eurasia rail - ADA shipments…', 7], ['FW_ Dossier_Ada_Harry_Logistic…', 6]]]],
+    factFilters: [['Status', [['Disputed', 6, COL.disputed], ['Uncertain', 21, COL.uncertain], ['Agreed', 78, COL.agreed], ['No date', 4, '#D4D4D8']]],
+      ['Source document', [['FW Booking confirmation LCL rai…', 41], ['FW Eurasia rail - ADA shipments…', 29], ['FW_ Dossier_Ada_Harry_Logistic…', 18]]]],
     actors: {
       list: [
-        ['ada', 'AC', ADA, 'principal', 'client'], ['harry', 'HL', HL, 'freight forwarder', 'opp'],
-        [null, 'R', 'Russia', 'state'], [null, 'RC', 'Russian customs', 'customs authority'],
+        ['ada', 'AC', ADA, 'principal', 'client'], ['harry', 'HL', HL, 'logistics provider', 'opp'],
         ['sup', 'AS', SUP, 'supplier'], [null, 'LP', 'Lanxin Precision Motor Co., Ltd.', 'manufacturer'],
-        [null, 'RA', 'Russian authorities', 'authorities']
+        [null, 'RC', 'Russian customs', 'customs authority'], [null, 'RA', 'Russian authorities', 'authorities'],
+        [null, 'R', 'Russia', 'state']
+      ],
+      /* the people who act for the parties: the app lists them with the other actors */
+      people: [
+        ['anouk', 'AV', ANOUK, 'logistics manager'], ['bas', 'BM', BAS, 'logistics representative'],
+        ['sofie', 'SC', SOFIE, 'coordinator'], ['hanne', 'HA', HANNE, 'representative']
       ],
       detail: {
-        ada: { ini: 'AC', name: ADA, badge: ['Client', 'client'], edges: ['warning', 'transport'],
+        ada: { ini: 'AC', name: ADA, badge: ['Client', 'client'], edges: ['rail', 'coord', 'rep3', 'supply'],
           sub: 'principal · also ADA, ADA Concept & Support NV, ADA concept & support NV, ADA Concept & Support',
           text: 'Principal of the shipments from China under discussion and customer of Harry Logistics; claims damage and costs because of the delayed shipments.' },
-        harry: { ini: 'HL', name: HL, badge: ['Opponent', 'opp'], edges: ['report', 'transport'],
-          sub: 'freight forwarder · also Harry Logistics, HARRY LOGISTICS',
+        harry: { ini: 'HL', name: HL, badge: ['Opponent', 'opp'], edges: ['rep1', 'rep2', 'rail'],
+          sub: 'logistics provider · also Harry Logistics, HARRY LOGISTICS',
           text: 'Logistics service provider that issued a transport quotation, handles ADA’s shipments and raises costs with ADA.' },
-        sup: { ini: 'AS', name: SUP, badge: null, edges: ['report', 'warning'],
+        sup: { ini: 'AS', name: SUP, badge: null, edges: ['supply'],
           sub: 'supplier · also Chinese supplier, ADA’s supplier in China',
-          text: 'Unnamed supplier that warned about problems with rail transport through Russia and, according to the correspondence, contacted Harry Logistics in China about it.' }
+          text: 'Supplier of the electric motors in China. Warned ADA about possible problems with rail transport through Russia and, according to the correspondence, contacted Harry Logistics in China about it.' },
+        anouk: { ini: 'AV', name: ANOUK, badge: null, edges: ['rep1'], sub: 'logistics manager · also A. Visser',
+          text: 'Logistics manager at Harry Logistics. Answered ADA’s question about the Russian controls on 29 October 2024 and wrote that the customer had to decide whether to accept the risk.' },
+        bas: { ini: 'BM', name: BAS, badge: null, edges: ['rep2'], sub: 'logistics representative · also B. Mulder',
+          text: 'Represents Harry Logistics in the booking. Confirmed ADA’s new order of 14 October 2024 and wrote that Harry Logistics relied on the earlier quotation.' },
+        sofie: { ini: 'SC', name: SOFIE, badge: null, edges: ['coord'], sub: 'coordinator · also S. Claes',
+          text: 'Coordinates the shipments for ADA. Placed the booking of 14 October 2024 and asked Harry Logistics on 25 October 2024 to check the report about additional Russian controls.' },
+        hanne: { ini: 'HA', name: HANNE, badge: null, edges: ['rep3'], sub: 'representative · also H. Ada',
+          text: 'Represents ADA in the correspondence. Passed on the report that the Russian authorities could block certain goods, including the electric motors, in rail transit.' }
       }
     },
     relations: {
-      list: ['transport', 'warning', 'report'],
+      parties: ['rail', 'supply'],
+      people: ['rep1', 'rep2', 'coord', 'rep3'],
       detail: {
-        transport: { a: 'ada', aRole: 'principal and party claiming damage', b: 'harry', bRole: 'logistics service provider and party claiming costs',
-          label: 'Transport assignment and mutual claims', type: 'Contractual', cite: [1, 2, 3],
+        rail: { a: 'ada', aRole: 'principal and party claiming damage', b: 'harry', bRole: 'logistics service provider and party claiming costs',
+          label: 'Rail transport', type: 'Contractual', cite: [1, 2, 3],
           src: ['FW_ Dossier_Ada_Harry_Logistic…', 'FW Booking confirmation LCL rai…', 'FW Eurasia rail - ADA shipments…'],
-          text: 'ADA engaged Harry Logistics to transport motors from China to Belgium. The booking and the order confirmation referred to an earlier quotation. ADA disputes which contractual documents and terms apply and wants to recover the damage caused by the delayed shipments; Harry Logistics in turn raises costs relating to the containers.' },
-        warning: { a: 'sup', aRole: 'supplier giving the warning', b: 'ada', bRole: 'recipient of the warning',
-          label: 'Warning about transport risk', type: 'Other relation', cite: [1],
-          src: ['FW_ Dossier_Ada_Harry_Logistic…'],
-          text: 'The Chinese supplier warned ADA about possible problems with rail transport through Russia. That warning is relevant to the question of what information about the risk was available before the shipments left.' },
-        report: { a: 'sup', aRole: 'supplier that, according to Hanne Ada, reported the risk', b: 'harry', bRole: 'logistics service provider that, according to Hanne Ada, responded',
-          label: 'Report of blocking risk', type: 'Other relation', cite: [1, 2],
-          src: ['FW Eurasia rail - ADA shipments…'],
-          text: 'According to Hanne Ada, the supplier contacted Harry Logistics in China about the risk of the goods being blocked, and Harry Logistics replied that the Russian notice would have no effect on the goods. This alleged contact is relevant to what Harry Logistics knew and communicated before the transport.' }
+          text: 'ADA engaged Harry Logistics to transport motors from China to Belgium by rail. The booking and the order confirmation referred to an earlier quotation. ADA disputes which contractual documents and terms apply and wants to recover the damage caused by the delayed shipments; Harry Logistics in turn raises costs relating to the containers.' },
+        supply: { a: 'sup', aRole: 'supplier of the electric motors', b: 'ada', bRole: 'buyer of the motors',
+          label: 'Supply relationship', type: 'Other relation', cite: [1], src: ['FW_ Dossier_Ada_Harry_Logistic…'],
+          text: 'The Chinese supplier sold the electric motors to ADA and had them ready for transport in Ningbo. It warned ADA about possible problems with rail transport through Russia.' },
+        rep1: { a: 'anouk', aRole: 'logistics manager', b: 'harry', bRole: 'employer',
+          label: 'Representation', type: 'Other relation', cite: [1], src: ['FW Eurasia rail - ADA shipments…'],
+          text: 'Anouk Visser acts for Harry Logistics in the correspondence about the Russian controls. Her answer of 29 October 2024 is central to the question of when Harry Logistics warned ADA.' },
+        rep2: { a: 'bas', aRole: 'logistics representative', b: 'harry', bRole: 'employer',
+          label: 'Representation', type: 'Other relation', cite: [1], src: ['FW Booking confirmation LCL rai…'],
+          text: 'Bas Mulder confirmed ADA’s order on behalf of Harry Logistics and referred to the earlier quotation. His confirmation matters for which terms apply to the booking.' },
+        coord: { a: 'sofie', aRole: 'coordinator of the shipments', b: 'ada', bRole: 'principal',
+          label: 'Project coordination', type: 'Other relation', cite: [1, 2], src: ['FW Booking confirmation LCL rai…', 'FW Eurasia rail - ADA shipments…'],
+          text: 'Sofie Claes coordinates the shipments for ADA: she placed the booking of 14 October 2024 and asked Harry Logistics to check the report about the Russian controls.' },
+        rep3: { a: 'ada', aRole: 'represented company', b: 'hanne', bRole: 'representative',
+          label: 'Representation', type: 'Other relation', cite: [1], src: ['FW Eurasia rail - ADA shipments…'],
+          text: 'Hanne Ada represents ADA in the correspondence and passed on the report that the Russian authorities could block certain goods in rail transit.' }
       }
     },
     /* steps per month, October 2024 to May 2025 */
-    stepMonths: { count: 8, data: { 0: 2, 3: 1, 4: 2, 7: 1 },
+    stepMonths: { count: 8, data: { 0: 3, 1: 1, 3: 1, 4: 2, 7: 1 },
       ticks: { 0: 'Oct 2024', 1: 'Nov', 2: 'Dec', 3: 'Jan 2025', 4: 'Feb', 5: 'Mar', 6: 'Apr', 7: 'May' } },
     steps: [
       ['October 2024', [
@@ -190,16 +227,16 @@
         ['29 Oct 2024', 'After making enquiries in China, Anouk Visser replied that the measure had taken effect on 20 October. She explained the exceptions for, among others, dual-use goods and wrote that the customer had to decide on the risk of inspection or seizure.']
       ]]
     ],
-    stepFilters: [['Stage', [['Pre-procedural', 6, COL.pre], ['Procedural', 0, COL.proc]]],
-      ['Kind', [['Other step before proceedings', 6]]]],
+    stepFilters: [['Stage', [['Pre-procedural', 8, COL.pre], ['Procedural', 0, COL.proc]]],
+      ['Kind', [['Other step before proceedings', 8]]]],
     positions: [
       ['disputed', 'Contractual arrangements for the rail transport', 'Which quotation and terms applied to the new booking, including the indicative transit time, the exclusion of responsibility for train delays and the limitation of liability?'],
       ['uncertain', 'Costs and damage resulting from the transport problems', 'Which extra costs and damage do ADA and Harry Logistics say they suffered because of the delay and the situation with the containers, and which costs do they want to recover from each other?'],
       ['agreed', 'Warnings and communication about the risk of blocking', 'What did ADA and Harry Logistics know before departure about the risk of Russian controls or blocking, what did Harry Logistics communicate about it, and did its answer come before or after the train left?'],
       ['agreed', 'Inspection, blocking and delay of the containers', 'What happened to the containers during transport, how far were the problems linked to the nature or classification of the cargo, and how long were the containers held?']
     ],
-    positionFilters: [['Status', [['Disputed', 1, COL.disputed], ['Uncertain', 1, COL.uncertain], ['Agreed', 2, COL.agreed]]],
-      ['Importance', [['High', 4], ['Medium', 0], ['Low', 0]]]],
+    positionFilters: [['Status', [['Disputed', 3, COL.disputed], ['Uncertain', 3, COL.uncertain], ['Agreed', 4, COL.agreed]]],
+      ['Importance', [['High', 4], ['Medium', 4], ['Low', 2]]]],
     open: [
       ['Russian notice and list of goods', 'The original Russian notice about the additional controls on goods in rail transit, with the accompanying list of goods and the date it took effect.'],
       ['Contact between the supplier and Harry Logistics', 'The messages or call record of the contact on 15 October 2024 between ADA’s Chinese supplier and Harry Logistics in China about the risk of blocking, including Harry Logistics’ reply.'],
@@ -207,9 +244,32 @@
       ['Inspection and customs documents', 'The inspection reports, customs findings and any formal decisions on the inspection, blocking or return of the cargo in both containers.'],
       ['Onward transport and delivery', 'The follow-up records of the return and onward transport of both containers, including proof of arrival, release, any reshipment and delivery of the goods.']
     ],
-    openFilters: [['Status', [['Open', 17, COL.uncertain, true], ['Resolved', 0, COL.resolved], ['Unavailable', 0, COL.unavailable]]],
-      ['Kind', [['Documents', 8], ['Questions', 9]]], ['Importance', []]]
+    openFilters: [['Status', [['Open', 19, COL.uncertain, true], ['Resolved', 0, COL.resolved], ['Unavailable', 0, COL.unavailable]]],
+      ['Kind', [['Documents', 9], ['Questions', 10]]], ['Importance', []]],
+    /* the counts in the tabs with one party or relation in focus: facts, procedure, positions, open items
+       (the actors and relations are the ones it connects on the map) */
+    focus: {
+      harry: [62, 4, 7, 5], ada: [71, 6, 8, 7], sup: [12, 1, 3, 2], anouk: [11, 2, 3, 1], bas: [6, 1, 2, 1], sofie: [9, 2, 2, 1],
+      hanne: [7, 1, 2, 1], rail: [44, 4, 6, 4], supply: [10, 0, 2, 2], rep1: [9, 2, 2, 1], rep2: [5, 1, 1, 0], coord: [8, 2, 2, 1], rep3: [6, 1, 1, 0]
+    }
   };
+
+  /* the size of the map at 100%, and where several lines meet one side of a party (the app spreads them a little) */
+  var GW = 0, GH = 0, SLOT = {};
+  (function () {
+    var sides = {};
+    Object.keys(CASE.nodes).forEach(function (k) { var n = CASE.nodes[k]; GW = Math.max(GW, n.x + NW); GH = Math.max(GH, n.y + NH); });
+    CASE.edges.forEach(function (e) {
+      var a = CASE.nodes[e.from], b = CASE.nodes[e.to];
+      if (a.y === b.y) return;
+      var u = a.y < b.y ? e.from : e.to, w = a.y < b.y ? e.to : e.from;
+      (sides[u + ':b'] = sides[u + ':b'] || []).push({ e: e.id, x: CASE.nodes[w].x });
+      (sides[w + ':t'] = sides[w + ':t'] || []).push({ e: e.id, x: CASE.nodes[u].x });
+    });
+    Object.keys(sides).forEach(function (k) {
+      sides[k].sort(function (p, q) { return p.x - q.x; }).forEach(function (it, i, l) { SLOT[it.e + '@' + k] = (i - (l.length - 1) / 2) * 12; });
+    });
+  })();
 
   /* the letter Alice drafted for the case in the Document Generator (Execute), on its Rewrite screen.
      [[n]] marks where the app links a passage to its sources. */
@@ -288,11 +348,13 @@
     ]
   };
 
-  /* the legal analysis of the case: the claims by and against the client, the legal questions, the assessment */
+  /* the legal analysis of the case: the claims by and against the client, the legal questions, the assessment.
+     A claim lists its underlying legal questions; a legal question has its conclusion, the legal framework (with
+     why each source matters and how Alice applies it), the criteria with their status, and the reasoning. */
   var LEGAL = {
-    label: 'The Alice app: the legal analysis of a case, with the claims by and against the client and the assessment of each claim.',
+    label: 'The Alice app: the legal analysis of a case, with the claims by and against the client, the legal questions with their criteria and reasoning, and the assessment.',
     matter: 'Dispute over the delayed rail shipments',
-    tabs: [{ id: 'assessment', name: 'Assessment' }, { id: 'claims', name: 'Claims', n: 3 }, { id: 'questions', name: 'Legal questions', n: 5 }],
+    tabs: [{ id: 'assessment', name: 'Assessment' }, { id: 'claims', name: 'Claims', n: 3 }, { id: 'questions', name: 'Legal questions', n: 6 }],
     arises: 'Forwarding contract of 14 October 2024',
     claims: [
       { id: 'delay', by: true, done: true, title: 'Compensation for the delay damage', from: ADA, to: HL,
@@ -300,35 +362,133 @@
         assess: ['The claim has a basis, but its outcome turns on two points that are still open: which terms apply to the booking, and what Harry Logistics knew about the Russian controls before the train left. [[1]] [[2]]',
           'If the Dutch Forwarding Conditions apply, their limitation of liability reduces what ADA can recover, even if the warning came too late. [[3]]'],
         findings: [['Duty of care of the freight forwarder', 'A freight forwarder must look after its principal’s interests with the care of a good forwarder. A warning that only reaches the principal after departure leaves it no choice to make. [[4]]'],
-          ['Terms of the booking', 'The order confirmation refers to the quotation of 29 May 2023, which declares the Dutch Forwarding Conditions applicable. ADA regards the order confirmation as the only contractual document. [[5]] [[6]]']] },
+          ['Terms of the booking', 'The order confirmation refers to the quotation of 29 May 2023, which declares the Dutch Forwarding Conditions applicable. ADA regards the order confirmation as the only contractual document. [[5]] [[6]]']],
+        supports: ['For ADA: it asked Harry Logistics to check the risk before the train left, and the answer only came after departure. [[4]]',
+          'Against ADA: the quotation excluded responsibility for train delays, and the forwarding conditions may limit what it can recover. [[3]] [[5]]'],
+        change: ['Proof of when the supplier’s warning reached Harry Logistics in China could move the assessment either way. [[2]]',
+          'If the order confirmation turns out to be the only contractual document, the limitation in the quotation falls away. [[6]]'],
+        qs: ['law', 'terms', 'time', 'limit'] },
       { id: 'air', by: true, done: false, title: 'Cost of the replacement air freight', from: ADA, to: HL,
         text: 'ADA claims the cost of the urgent air shipment of other motors that it needed to supply its end customer.',
         assess: ['This claim follows the claim for the delay damage. It also needs proof that the air shipment was necessary because of the delay, and of what it cost; the invoices are not in the file yet. [[1]]'],
-        findings: [['Causation and damage', 'ADA must show that the air shipment followed from the delay and that its cost was reasonable. [[2]]']] },
+        findings: [['Causation and damage', 'ADA must show that the air shipment followed from the delay and that its cost was reasonable. [[2]]']],
+        supports: ['For ADA: the air shipment kept its end customer supplied and may count as a reasonable cost of limiting the damage. [[2]]',
+          'Against ADA: the invoices are not in the file yet, and Harry Logistics may argue that the cost would have arisen anyway. [[1]]'],
+        change: ['The invoices of the air shipment and ADA’s correspondence with its end customer. [[1]]'],
+        qs: ['airq', 'time', 'limit'] },
       { id: 'containers', by: false, done: true, title: 'Payment of the extra container costs', from: HL, to: ADA,
         text: 'Harry Logistics claims the extra costs of the containers from ADA, including the costs of their inspection and return.',
         assess: ['Harry Logistics relies on its position that ADA chose to accept the risk of shipping by rail. If its warning only came after departure, that position is weak. [[1]] [[2]]'],
-        findings: [['Who bears the transport risk', 'Under the quotation, Harry Logistics accepted no responsibility for train delays. Whether that exclusion also covers costs caused by a late warning is disputed. [[3]]']] }
+        findings: [['Who bears the transport risk', 'Under the quotation, Harry Logistics accepted no responsibility for train delays. Whether that exclusion also covers costs caused by a late warning is disputed. [[3]]']],
+        supports: ['For Harry Logistics: the forwarding conditions let a forwarder charge costs it incurs on its principal’s behalf. [[3]]',
+          'Against Harry Logistics: if its warning came too late, ADA had no chance to decide on the risk before the costs arose. [[1]] [[2]]'],
+        change: ['The inspection and return records, showing which costs were caused by the controls and which by the return to China. [[4]]'],
+        qs: ['costs', 'terms'] }
     ],
-    groups: ['Applicable legal framework', 'Merits'],
+    groups: ['Applicable legal framework', 'Merits', 'Defences and exceptions', 'Legal consequences'],
+    /* crit: [status, kind, criterion, label, the rule, how it applies to the facts, tags]; status: me = met,
+       established; ml = met, likely; nl = not met, likely; op = open; na = not applicable */
     questions: [
       { id: 'law', group: 0, title: 'Which law governs the forwarding contract between ADA and Harry Logistics?',
         conclusion: 'Dutch law, if the terms of the quotation apply to the booking: the quotation chooses Dutch law, and the order confirmation contains no choice of law of its own. [[1]]',
-        frame: [['Rome I Regulation', 'Sets which law governs a contract between parties in different countries, starting from the law the parties chose.']] },
+        text: 'The answer decides which rules apply to the duty to warn and to the limitation of liability. [[2]]',
+        frame: [['Rome I Regulation', 'Sets which law governs a contract between parties in different countries, starting from the law the parties chose.',
+            'ADA and Harry Logistics are established in different countries, so the law that governs their contract has to be determined first.'],
+          ['Rome I Regulation, Article 4', 'Without a choice, a contract for services is governed by the law of the country where the service provider has its habitual residence.',
+            'If the choice in the quotation does not cover the booking, this rule decides which law applies instead.']],
+        how: [['Alice treats the quotation’s choice of Dutch law as the starting point, because a choice made by the parties takes priority over the rules that apply without one. [[1]]', 'This applies if the quotation’s terms are part of the booking of 14 October 2024.'],
+          ['Without a valid choice, Alice applies the rule for contracts for services: Harry Logistics, the forwarder, is established in the Netherlands. [[2]]', 'This applies if the forwarding contract is not treated as a contract for the carriage of goods.']],
+        crit: [['me', '', 'The quotation of 29 May 2023 contains a choice of Dutch law.', 'Condition', 'A choice of law must be made expressly or be clearly demonstrated by the terms of the contract or the circumstances of the case. [[1]]', 'The quotation states that the work is subject to Dutch law and the Dutch Forwarding Conditions. [[3]]', ''],
+          ['ml', '', 'The choice in the quotation also covers the booking of 14 October 2024.', 'Element', 'The choice only applies to the booking if the quotation’s terms became part of that contract. [[1]]', 'The order confirmation refers to the quotation, which points to one contractual framework. ADA disputes that the quotation still applied. [[4]]', 'Depends on another criterion'],
+          ['op', '', 'Without a valid choice, the forwarder has its habitual residence in the Netherlands.', 'Condition', 'For a contract for services, the law of the service provider’s habitual residence applies when no law was chosen. [[2]]', 'Harry Logistics Nederland B.V. is established in the Netherlands, but the file does not show from which office the booking was handled. [[5]]', 'Missing document']],
+        reason: [['Starting point', ['ADA is established in Belgium and Harry Logistics in the Netherlands, so the forwarding contract has a cross-border element and the Rome I Regulation applies. [[1]]']],
+          ['Legal test', ['A choice of law made by the parties takes priority. Without a valid choice, a contract for services is governed by the law of the service provider’s habitual residence. [[1]] [[2]]']],
+          ['What is established', ['The quotation of 29 May 2023 chooses Dutch law. The order confirmation of 14 October 2024 refers to that quotation but contains no choice of its own. [[3]] [[4]]']],
+          ['Did the choice of law carry over to the booking?', ['The reference in the order confirmation supports that the quotation’s terms, including the choice of law, also apply to the new booking. ADA’s position that the order confirmation is the only contractual document points the other way. [[4]]']],
+          ['What could still change the answer', ['A record showing that ADA rejected the quotation’s terms when it booked. The rule for contracts for services would then apply, which most likely also leads to Dutch law. [[2]] [[5]]']]] },
       { id: 'terms', group: 0, title: 'Do the Dutch Forwarding Conditions apply to the booking of 14 October 2024?',
         conclusion: 'Probably, but this is not settled. The order confirmation refers to the earlier quotation, which declares the conditions applicable. ADA regards the order confirmation as the only contractual document. [[1]] [[2]]',
-        text: 'The answer matters for every claim: the conditions limit Harry Logistics’ liability and contain their own rules on delay. [[3]]',
-        frame: [['Dutch Civil Code, Book 6 (standard terms)', 'When standard terms bind the other party, and when they can be challenged.'],
-          ['Dutch Forwarding Conditions (FENEX)', 'The forwarding conditions the quotation refers to, including the limitation of the forwarder’s liability.']] },
+        text: 'The answer matters for every claim: the conditions limit Harry Logistics’ liability and contain their own rules on costs. [[3]]',
+        frame: [['Dutch Civil Code, Book 6 (standard terms)', 'When standard terms bind the other party, and when they can be challenged.',
+            'It decides whether the forwarding conditions, and their limitation of liability, bind ADA.'],
+          ['Dutch Forwarding Conditions (FENEX)', 'The forwarding conditions the quotation refers to, including the limitation of the forwarder’s liability.',
+            'Their limitation of liability and their rules on costs affect every claim in this matter.']],
+        how: [['Alice checks whether the conditions were declared applicable and accepted, and then whether ADA can annul a clause because it was not given a reasonable opportunity to take note of the conditions or because the clause is unreasonably onerous. [[1]]', 'This applies if Dutch law governs the contract.']],
+        crit: [['me', '', 'The quotation of 29 May 2023 declares the Dutch Forwarding Conditions applicable.', 'Condition', 'Standard terms bind the other party if they were declared applicable to the contract and accepted. [[1]]', 'The quotation states that all work is subject to the Dutch Forwarding Conditions of FENEX. [[3]]', ''],
+          ['ml', '', 'The order confirmation for the booking of 14 October 2024 refers to the quotation.', 'Element', 'A reference in a later document can make earlier terms part of a new booking. [[1]]', 'Harry Logistics confirmed the order and wrote that it relied on the previous quotation. ADA regards the order confirmation as the only contractual document. [[4]] [[5]]', ''],
+          ['op', '', 'ADA accepted the conditions for this booking, expressly or tacitly.', 'Condition', 'Acceptance can follow from the parties’ conduct, for example earlier bookings on the same terms. [[1]]', 'The file shows one earlier quotation, but not whether ADA booked on these terms before. [[6]]', 'Missing document'],
+          ['nl', 'Exception', 'ADA was not given a reasonable opportunity to take note of the conditions.', 'Exception', 'A party can annul a clause in standard terms if it was not given a reasonable opportunity to take note of them, unless that protection does not apply to it as a larger company. [[2]]', 'The quotation names the conditions. Nothing in the file suggests that ADA asked for them and did not receive them. [[3]]', 'Insufficient evidence'],
+          ['op', 'Exception', 'The limitation of liability is unreasonably onerous for ADA.', 'Exception', 'A clause in standard terms can be annulled if it is unreasonably onerous, taking into account the nature of the contract and how the terms came about. [[2]]', 'Limitations of this kind are common in forwarding, but whether relying on it is acceptable may depend on when Harry Logistics warned ADA. [[7]]', 'Depends on another criterion']],
+        reason: [['Starting point', ['This analysis assumes Dutch law, as chosen in the quotation. The applicable law is examined in a separate question. [[1]]']],
+          ['Legal test', ['Standard terms apply if they were declared applicable and accepted. Even then, the other party can annul a clause that is unreasonably onerous, or when it was not given a reasonable opportunity to take note of the terms. [[1]] [[2]]']],
+          ['What is established', ['The quotation declares the Dutch Forwarding Conditions applicable. The order confirmation of 14 October 2024 refers to that quotation. [[3]] [[4]]']],
+          ['Were the conditions part of the new booking?', ['The reference in the order confirmation is the strongest indication that they were. ADA’s position that the order confirmation stands on its own does not explain why it refers to the quotation. [[4]] [[5]]']],
+          ['Can ADA set the limitation aside?', ['An annulment for lack of opportunity to take note of the conditions is unlikely on this file. Whether the limitation is unreasonably onerous is still open and depends on what Harry Logistics knew before departure. [[2]] [[7]]']],
+          ['What could still change the answer', ['Earlier bookings on the same terms would strengthen the acceptance. Proof that ADA objected to the conditions when it booked would weaken it. [[6]]']]] },
       { id: 'time', group: 1, title: 'Did Harry Logistics warn ADA in time about the risk of Russian controls?',
         conclusion: 'On the documents so far, no. ADA asked for a check on 25 October 2024, and Harry Logistics answered on 29 October 2024, after the train had left. [[1]] [[2]]',
-        frame: [['Dutch Civil Code, Book 8 (forwarding contract)', 'The obligations of a freight forwarder towards its principal.']] },
-      { id: 'airq', group: 1, title: 'Can ADA recover the cost of the replacement air freight?',
-        conclusion: 'Only if Harry Logistics is liable for the delay, and ADA proves that the air shipment was needed and what it cost. [[1]]',
-        frame: [['Dutch Civil Code, Book 6 (damages)', 'Which damage can be recovered, and when it is caused by the failure.']] },
+        text: 'The timing decides whether ADA could still accept the risk or change the transport before departure. [[3]]',
+        frame: [['Dutch Civil Code, Book 8 (forwarding contract)', 'The obligations of a freight forwarder towards its principal.',
+            'It sets the standard against which Harry Logistics’ answer to ADA’s question is judged.'],
+          ['Dutch Civil Code, Book 6 (failure in performance)', 'When a party must compensate the damage caused by a failure to perform.',
+            'A late warning only leads to compensation if it caused damage that would otherwise not have arisen.']],
+        how: [['Alice compares the moment ADA asked for a check with the moment Harry Logistics answered, and with the departure of the train. [[1]] [[2]]', 'This applies if the forwarder’s duty of care includes answering the principal’s question about a risk in time.']],
+        crit: [['me', '', 'ADA asked Harry Logistics before departure to check the report about Russian controls.', 'Element', 'A forwarder must act with the care of a good forwarder, which includes answering a principal’s question about a known risk. [[3]]', 'Sofie Claes asked Anouk Visser on 25 October 2024 to check whether the report was correct. [[1]]', ''],
+          ['ml', '', 'Harry Logistics’ answer reached ADA only after the train had left.', 'Element', 'A warning is only useful if the principal can still act on it. [[3]]', 'Anouk Visser answered on 29 October 2024. According to ADA, the train left at 00:00 that day. [[2]] [[4]]', 'Insufficient evidence'],
+          ['op', '', 'Harry Logistics knew about the risk earlier, through ADA’s supplier in China.', 'Element', 'What the forwarder knew determines what it should have communicated. [[3]]', 'ADA states that its supplier contacted Harry Logistics in China on 15 October 2024. There is no record of that contact yet. [[5]]', 'Missing document'],
+          ['op', 'Defence', 'ADA would have let the containers leave even with an earlier warning.', 'Defence', 'Damage is only attributable to the failure if it would not have arisen without it. [[6]]', 'Harry Logistics states that ADA had to decide on the risk itself. Nothing in the file shows what ADA would have decided. [[4]]', 'Depends on another criterion']],
+        reason: [['Starting point', ['This analysis assumes Dutch law and that the forwarding conditions apply to the booking. Both are examined in separate questions. [[1]]']],
+          ['Legal test', ['A forwarder must look after its principal’s interests with the care of a good forwarder. When the principal asks about a known risk, the forwarder must answer in time for the principal to act. [[3]]']],
+          ['What is established', ['ADA asked for a check on 25 October 2024. Harry Logistics answered on 29 October 2024 that the measure had taken effect on 20 October and that the customer had to decide on the risk. [[1]] [[2]]']],
+          ['Did the answer come before or after departure?', ['According to ADA, the train left at 00:00 on 29 October 2024, before the answer came. The departure records are not in the file yet, so this is likely but not established. [[4]]']],
+          ['What could still change the answer', ['The departure records of the train, and the messages between the supplier and Harry Logistics in China on 15 October 2024. [[5]]']]] },
       { id: 'costs', group: 1, title: 'Can Harry Logistics charge ADA for the extra container costs?',
         conclusion: 'That depends on who bears the transport risk under the terms that apply, and on whether ADA could still decide on that risk before departure. [[1]] [[2]]',
-        frame: [['Dutch Forwarding Conditions (FENEX)', 'The costs a forwarder may charge to its principal.']] }
+        text: 'The costs include the inspection, the waiting time at the border and the return of the containers to China. [[3]]',
+        frame: [['Dutch Forwarding Conditions (FENEX)', 'The costs a forwarder may charge to its principal.',
+            'They are the basis on which Harry Logistics charges the container costs to ADA.'],
+          ['Dutch Civil Code, Book 6 (reasonableness and fairness)', 'When relying on a contract term would be unacceptable in the circumstances.',
+            'It can stop Harry Logistics from passing on costs that its own late warning caused.']],
+        how: [['Alice first checks whether the conditions let the forwarder charge these costs, and then whether relying on them is acceptable if the forwarder’s own late warning caused them. [[1]] [[2]]', 'This applies if the forwarding conditions are part of the booking.']],
+        crit: [['ml', '', 'The costs were incurred for ADA’s shipments.', 'Element', 'A forwarder can recover costs it incurs on behalf of its principal. [[1]]', 'The invoice of 14 March 2025 relates to the two containers carried for ADA. [[3]]', ''],
+          ['op', '', 'The costs follow from the Russian controls, not from a failure by Harry Logistics.', 'Condition', 'Costs caused by the forwarder’s own failure cannot be passed on to the principal. [[1]]', 'If the warning came too late, part of the costs may have been caused by that delay. [[4]]', 'Depends on another criterion'],
+          ['op', 'Exception', 'Relying on the conditions would be unacceptable because of the late warning.', 'Exception', 'A contract term does not apply where relying on it would be unacceptable by standards of reasonableness and fairness. [[2]]', 'This depends on when Harry Logistics knew of the risk and when it told ADA. [[4]]', 'Depends on another criterion']],
+        reason: [['Starting point', ['This analysis assumes Dutch law and that the forwarding conditions apply to the booking. [[1]]']],
+          ['Legal test', ['The conditions let a forwarder charge costs it incurs for its principal, unless those costs were caused by its own failure. Reasonableness and fairness can also limit reliance on the conditions. [[1]] [[2]]']],
+          ['What is established', ['Harry Logistics wrote on 27 February 2025 that ADA would be held liable for these costs and invoiced them on 14 March 2025. ADA rejected the costs and holds Harry Logistics liable for the delay. [[3]]']],
+          ['Who bears the transport risk?', ['Under the quotation, Harry Logistics accepted no responsibility for train delays. Whether that also covers costs caused by a late warning is disputed and not yet settled. [[5]]']],
+          ['What could still change the answer', ['A breakdown of the invoice into inspection, waiting and return costs, and the departure records of the train. [[3]] [[4]]']]] },
+      { id: 'limit', group: 2, title: 'Can Harry Logistics rely on the limitation of liability in the forwarding conditions?',
+        conclusion: 'Probably, if the conditions apply to the booking. Between companies a limitation of this kind is generally valid; it is only set aside in exceptional cases, such as intent or deliberate recklessness. [[1]] [[2]]',
+        text: 'The answer determines how much of ADA’s damage can be recovered, even if Harry Logistics warned too late. [[3]]',
+        frame: [['Dutch Forwarding Conditions (FENEX)', 'The limitation of the forwarder’s liability and the exceptions to it.',
+            'It caps what ADA can recover, even if Harry Logistics is liable.'],
+          ['Dutch Civil Code, Book 6 (reasonableness and fairness)', 'When relying on a contract term would be unacceptable in the circumstances.',
+            'It is the route by which a limitation can be set aside in exceptional cases.']],
+        how: [['Alice applies the limitation as agreed, unless relying on it would be unacceptable, for example because of intent or deliberate recklessness on the forwarder’s side. [[1]] [[2]]', 'This applies if the forwarding conditions are part of the booking.']],
+        crit: [['ml', '', 'The forwarding conditions apply to the booking of 14 October 2024.', 'Condition', 'The limitation only applies if the conditions became part of the contract. [[1]]', 'The order confirmation refers to the quotation, which declares the conditions applicable. [[4]]', 'Depends on another criterion'],
+          ['me', '', 'ADA’s claim falls within the scope of the limitation.', 'Element', 'The limitation covers the forwarder’s liability for damage arising from its services. [[1]]', 'ADA claims damage caused by the delayed delivery of the motors. [[3]]', ''],
+          ['nl', 'Exception', 'Harry Logistics acted with intent or deliberate recklessness.', 'Exception', 'Relying on a limitation can be unacceptable when the damage results from intent or deliberate recklessness. [[2]]', 'A late answer to a question does not by itself show deliberate recklessness. Nothing in the file points to a conscious decision to withhold the warning. [[5]]', 'Insufficient evidence'],
+          ['na', 'Exception', 'Harry Logistics committed to a fixed delivery date.', 'Exception', 'A forwarder that commits to a delivery date may not be able to rely on a general exclusion of responsibility for delays. [[1]]', 'The quotation gives an indicative transit time of 20 days, not a fixed delivery date. [[4]]', '']],
+        reason: [['Starting point', ['This analysis assumes Dutch law and that the forwarding conditions are part of the booking. [[1]]']],
+          ['Legal test', ['Between companies, a limitation of liability in standard terms is generally valid. Relying on it can be unacceptable in exceptional cases, such as intent or deliberate recklessness. [[1]] [[2]]']],
+          ['What is established', ['The quotation limits Harry Logistics’ liability for rail freight services and excludes responsibility for train delays. [[4]]']],
+          ['Was there intent or deliberate recklessness?', ['The file shows a late answer, not a conscious choice to hide the risk. On the current documents, the exception is unlikely to succeed. [[5]]']],
+          ['What could still change the answer', ['Proof that Harry Logistics knew of the blocking risk through the supplier on 15 October 2024 and chose not to pass it on. [[6]]']]] },
+      { id: 'airq', group: 3, title: 'If Harry Logistics is liable, can ADA recover the cost of the replacement air freight?',
+        conclusion: 'Only if Harry Logistics is liable for the delay, and ADA proves that the air shipment was needed and what it cost. [[1]]',
+        text: 'The cost is part of the damage ADA claims next to the delay damage itself. [[2]]',
+        frame: [['Dutch Civil Code, Book 6 (damages)', 'Which damage can be recovered, and when it is caused by the failure.',
+            'It decides whether the cost of the replacement air freight counts as recoverable damage.']],
+        how: [['Reasonable costs to prevent or limit damage can be recovered as damage. Alice checks whether the air shipment was such a cost and whether it follows from the delay. [[1]]', 'This applies if Harry Logistics is liable for the delay.']],
+        crit: [['op', '', 'Harry Logistics is liable for the delay damage.', 'Condition', 'Costs can only be recovered from a party that is liable for the underlying damage. [[1]]', 'This is examined in the questions on the warning and on the limitation of liability. [[3]]', 'Depends on another criterion'],
+          ['ml', '', 'The air shipment was needed to limit the damage of the delay.', 'Element', 'Reasonable costs to prevent or limit damage count as damage. [[1]]', 'ADA sent other motors by air to supply its end customer while the containers were held. [[2]]', ''],
+          ['op', '', 'ADA can show what the air shipment cost.', 'Element', 'The party claiming damage must prove its extent. [[4]]', 'The air freight invoices are not in the file yet. [[2]]', 'Missing document']],
+        reason: [['Starting point', ['This analysis assumes Dutch law and that Harry Logistics is liable for the delay. Both points are examined in separate questions. [[1]]']],
+          ['Legal test', ['Damage includes reasonable costs made to prevent or limit damage, provided they follow from the event for which the other party is liable. [[1]]']],
+          ['What is established', ['According to ADA, it sent other motors to its end customer by air freight in February 2025 to make up for the delay. [[2]]']],
+          ['Was the air shipment a reasonable cost?', ['Keeping an end customer supplied is a common reason for replacement transport. Whether air freight was reasonable depends on the alternatives ADA had. [[2]]']],
+          ['What could still change the answer', ['The invoices of the air shipment and ADA’s agreements with its end customer. [[4]]']]] }
     ],
     assessment: [
       ['Context', ['ADA engaged Harry Logistics for the rail transport of electric motors from China to Belgium. After warnings about Russian controls, the containers were held for inspection. ADA holds Harry Logistics liable for the delay; Harry Logistics claims the extra container costs from ADA. [[1]]']],
@@ -471,7 +631,7 @@
     '.zoom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:42px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.03);display:flex;align-items:center;gap:6px;color:#18181B}',
     '.zoom span{width:52px;text-align:center;font-size:12px;color:#71717A;font-variant-numeric:tabular-nums}',
     '.loose{position:absolute;right:16px;bottom:16px;height:30px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;font-size:12px;color:#3F3F46;display:flex;align-items:center}',
-    '.graph{position:absolute;left:0;top:0;width:' + (512 + NW) + 'px;height:' + (194 + NH) + 'px;transform-origin:0 0}',
+    '.graph{position:absolute;left:0;top:0;width:' + GW + 'px;height:' + GH + 'px;transform-origin:0 0}',
     '.graph svg.e{position:absolute;left:0;top:0;overflow:visible}',
     '.edge{fill:none;stroke:rgba(113,113,122,.72);stroke-width:2}.edge.d{stroke-dasharray:8 6}',
     '.node{position:absolute;width:' + NW + 'px;height:' + NH + 'px;background:#fff;border:1px solid #D4D4D8;border-radius:12px;padding:8px 12px;transition:box-shadow .2s}',
@@ -482,7 +642,8 @@
     '.node.opp{border-color:#EDB5BA;box-shadow:0 0 0 3px rgba(239,68,68,.07)}',
     '.node.client{border-color:#9EC6A4;box-shadow:0 0 0 3px rgba(22,163,74,.08)}',
     '.node.k:hover{box-shadow:0 0 0 3px rgba(30,58,138,.12),0 4px 12px rgba(0,0,0,.08)}',
-    '.pill{position:absolute;transform:translate(-50%,-50%);max-width:214px;height:28px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:12px;line-height:26px;color:#18181B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .2s}',
+    '.pill{position:absolute;transform:translate(-50%,-50%);max-width:214px;height:28px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #E4E4E7;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:12px;line-height:26px;color:#18181B;white-space:nowrap;display:flex;align-items:center;gap:6px}',
+    '.pill span{min-width:0;overflow:hidden;text-overflow:ellipsis}',
     '.pill.k:hover{border-color:#A1A1AA}',
     '.fab{position:absolute;right:16px;bottom:16px;width:40px;height:40px;border-radius:50%;background:#1F2547;box-shadow:0 4px 12px rgba(20,30,70,.3),0 0 0 2px rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;color:#fff;z-index:3}',
     '.fab svg{width:18px;height:14px}',
@@ -499,7 +660,7 @@
     '.sel b{font-weight:400;font-size:14px;color:#09090B;flex:1}',
     '.ib{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#3F3F46}',
     '.pbody{position:absolute;left:0;right:0;top:64px;bottom:0;overflow:hidden}',
-    '.pane{position:absolute;inset:0;padding:16px 32px 0;visibility:hidden;opacity:0}',
+    '.pane{position:absolute;inset:0;padding:16px 32px 0;visibility:hidden;opacity:0;overflow:hidden}',
     '.pane.on{visibility:visible;opacity:1}',
     '.pane.in{animation:pin .28s cubic-bezier(.2,0,0,1)}',
     '@keyframes pin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}',
@@ -845,7 +1006,53 @@
     '.dgf{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;line-height:18px;color:#71717A}',
     '.dgf b{display:flex;align-items:center;gap:6px;font-weight:500;color:#09090B}',
     '.dgl.in{animation:pin .28s cubic-bezier(.2,0,0,1)}',
-    '@media (prefers-reduced-motion:reduce){.pane.in,.dgl.in,.uq.in,.aw.in,.w,.ans .cite,.ans .sch,.thk .ic{animation:none}.bar,.tab,.node,.pill,.pc,.dv,.dvo,.emp,.pg mark,.nvi,.bwr{transition:none}}'
+    /* the map: a party or a relation in focus, as the app shows it */
+    '.node,.pill{transition:box-shadow .2s,opacity .2s,border-color .2s,background-color .2s}.edge{transition:opacity .2s,stroke .2s}',
+    '.nx{display:none;color:#71717A}.node .nx{position:absolute;right:8px;top:7px}.node.pk .nx,.pill.pk .nx{display:block}.node.pk b{padding-right:18px}',
+    '.graph.fo .node:not(.hi),.graph.fo .pill:not(.hi){opacity:.4}.graph.fo .edge:not(.hi){opacity:.25}.graph.fo .edge.hi{stroke:#1E3A8A}',
+    '.graph.fo .node.hi{border-color:rgba(30,58,138,.4);box-shadow:0 0 4px -1px rgba(30,58,138,.3),0 0 14px -5px rgba(30,58,138,.3)}',
+    '.graph.fo .node.hi.opp{box-shadow:0 0 4px -1px rgba(239,68,68,.3),0 0 14px -5px rgba(239,68,68,.3)}.graph.fo .node.hi.client{box-shadow:0 0 4px -1px rgba(22,163,74,.3),0 0 14px -5px rgba(22,163,74,.3)}',
+    '.graph .node.pk{border-color:#1E3A8A;background:#F4F5F9;box-shadow:0 0 0 2px rgba(30,58,138,.3),0 2px 6px -2px rgba(30,58,138,.42),0 8px 20px -6px rgba(30,58,138,.42)}',
+    '.graph .node.pk.client{box-shadow:0 0 0 2px rgba(30,58,138,.3),0 2px 6px -2px rgba(22,163,74,.42),0 8px 20px -6px rgba(22,163,74,.42)}',
+    '.graph .node.pk.opp{box-shadow:0 0 0 2px rgba(30,58,138,.3),0 2px 6px -2px rgba(239,68,68,.42),0 8px 20px -6px rgba(239,68,68,.42)}',
+    '.graph .pill.pk{border-color:#1E3A8A;background:#F4F5F9;box-shadow:0 0 0 2px rgba(30,58,138,.3)}',
+    /* the Show selector, with a party or a relation in focus */
+    '.sel.on{height:32px;border-radius:12px;border-color:rgba(30,58,138,.4);background:rgba(30,58,138,.1);color:#1E3A8A;padding:0 8px 0 12px;gap:8px}',
+    '.sel.on b{color:#1E3A8A;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sel .cd{display:flex;gap:3px;flex:none}',
+    '.cx{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none}.cx:hover{background:rgba(30,58,138,.12)}',
+    /* "map": the map on the whole page, with the panel down to its tabs */
+    '.app.fs .tab{cursor:default}.app.fs .tab:hover{color:#71717A}.app.fs .tab.on:hover{color:#09090B}',
+    /* the legal questions as the app now shows them: sections with the framework, the criteria and the reasoning */
+    '.qs{border-top:1px solid #B4B4B8;padding-top:24px;margin-top:24px}',
+    '.qsh{margin:0;font-size:18px;line-height:23.4px;font-weight:700;letter-spacing:-.18px;color:#09090B}',
+    '.qsl{padding-top:16px}',
+    '.qf em{font-weight:500;width:max-content}.qf em .ic{transition:transform .2s}.qf.open em .ic{transform:rotate(90deg)}',
+    '.qf .why{display:none;margin:6px 0 0 16px;color:#3F3F46}.qf.open .why{display:block}',
+    '.how{display:inline-flex;align-items:center;gap:6px;padding:2px 0;font-size:12px;font-weight:500;line-height:18px;letter-spacing:-.18px;color:#71717A}.how i{font-style:normal}',
+    '.how .ic{transition:transform .2s}.how.open .ic{transform:rotate(90deg)}',
+    '.howl{display:none;flex-direction:column;gap:8px;margin:8px 0 0;padding-left:20px;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#09090B}.how.open+.howl{display:flex}',
+    '.howl li span{display:block;margin-top:2px;font-size:12px;line-height:18px;letter-spacing:-.18px;color:#71717A}',
+    '.crl{display:flex;flex-direction:column;gap:8px;padding-top:16px}',
+    '.cr{border:1px solid transparent;border-radius:12px;transition:background-color .2s,box-shadow .2s}.cr:hover{background:rgba(244,244,245,.4)}',
+    '.cr.open{background:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.1),0 4px 10px -1px rgba(0,0,0,.1);margin:4px 0}',
+    '.crh{display:flex;align-items:flex-start;gap:12px;padding:8px 12px}',
+    '.crlead{width:16px;flex:none;display:flex;padding-top:2px}.crd{width:8px;height:8px;border-radius:50%;background:rgba(113,113,122,.4);margin:4px 0 0 4px}',
+    '.crk{color:#16A34A}.crn{color:#F59E0B}',
+    '.crt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}',
+    '.crt b{font-size:14px;line-height:21px;font-weight:500;letter-spacing:-.21px;color:#09090B}.crt span{font-size:12px;line-height:18px;letter-spacing:-.18px;color:#71717A}',
+    '.crc{color:#71717A;margin-top:2px;transition:transform .2s}.cr.open .crc{transform:rotate(180deg)}',
+    '.crx{display:none;flex-direction:column;gap:20px;border-top:1px solid #D4D4D8;background:#FAFAFA;padding:16px 12px;border-radius:0 0 12px 12px}.cr.open .crx{display:flex}',
+    '.crx>div{display:flex;flex-direction:column;gap:8px}.crx>div+div{gap:2px}',
+    '.crx em{font-style:normal;font-size:12px;line-height:18px;letter-spacing:-.18px;color:#71717A}.crx p{margin:0;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#09090B}',
+    '.rs h6{margin:16px 0 8px;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-.24px;color:#09090B}.rs h6:first-child{margin-top:0}',
+    '.rs p{margin:0 0 8px;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#09090B}',
+    '.ulq{display:flex;align-items:flex-start;gap:12px;padding:8px 12px;border-radius:8px;transition:background-color .15s}.ulq:hover{background:rgba(244,244,245,.6)}',
+    '.ulq>.ic{color:#71717A;margin-top:2.5px}.ulq .dot{margin-top:6.5px}',
+    '.ulqt{flex:1;min-width:0}.ulqt b{display:block;font-size:14px;line-height:21px;font-weight:500;letter-spacing:-.21px;color:#09090B}',
+    '.ulqt span{display:block;font-size:12px;line-height:18px;letter-spacing:-.18px;color:#71717A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.uqo{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#09090B;flex:none;margin-top:-3px;opacity:0;transition:opacity .15s}.ulq:hover .uqo{opacity:1}',
+    '.lgg>.nv{position:sticky;top:8px}',
+    '@media (prefers-reduced-motion:reduce){.pane.in,.dgl.in,.uq.in,.aw.in,.w,.ans .cite,.ans .sch,.thk .ic{animation:none}.bar,.tab,.node,.pill,.edge,.pc,.dv,.dvo,.emp,.pg mark,.nvi,.bwr,.cr,.crc,.how .ic,.qf em .ic,.ulq,.uqo{transition:none}}'
   ].join('');
 
   /* ---------- markup ---------- */
@@ -881,26 +1088,43 @@
       var l = a.x < b.x ? a : b, r = a.x < b.x ? b : a, y = l.y + NH / 2;
       return { d: 'M' + (l.x + NW) + ' ' + y + 'L' + r.x + ' ' + y, x: (l.x + NW + r.x) / 2, y: y };
     }
-    var u = a.y < b.y ? a : b, w = a.y < b.y ? b : a;
-    var sx = u.x + NW / 2, sy = u.y + NH, tx = w.x + NW / 2, ty = w.y, my = (sy + ty) / 2;
+    var ui = a.y < b.y ? e.from : e.to, wi = a.y < b.y ? e.to : e.from, u = CASE.nodes[ui], w = CASE.nodes[wi];
+    var sx = u.x + NW / 2 + (SLOT[e.id + '@' + ui + ':b'] || 0), sy = u.y + NH;
+    var tx = w.x + NW / 2 + (SLOT[e.id + '@' + wi + ':t'] || 0), ty = w.y, my = (sy + ty) / 2;
     return { d: 'M' + sx + ' ' + sy + 'C' + sx + ' ' + my + ' ' + tx + ' ' + my + ' ' + tx + ' ' + ty, x: (sx + tx) / 2, y: my };
   }
   function nodeHTML(id, n, click) {
     var dot = n.kind === 'client' ? COL.client : n.kind === 'opp' ? COL.opp : '';
     return '<div class="node ' + n.kind + (click ? ' k" data-node="' + id : '') + '" style="left:' + n.x + 'px;top:' + n.y + 'px">' +
-      '<b>' + esc(n.name) + '</b><span>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '<em>' + esc(n.role) + '</em></span></div>';
+      '<b>' + esc(n.name) + '</b><span>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '<em>' + esc(n.role) + '</em></span>' +
+      (click ? '<i class="nx">' + ic('ellipsis', 14) + '</i>' : '') + '</div>';
   }
+  /* the map, or (edgeIds) only these lines and the parties they connect, as in a party's details */
   function graphHTML(edgeIds, click) {
     var edges = CASE.edges.filter(function (e) { return !edgeIds || edgeIds.indexOf(e.id) > -1; });
-    var svg = '<svg class="e" width="' + (512 + NW) + '" height="' + (194 + NH) + '" aria-hidden="true">' + edges.map(function (e) {
-      return '<path class="edge' + (e.dash ? ' d' : '') + '" d="' + geo(e).d + '"/>';
+    var keep = edgeIds ? edges.reduce(function (o, e) { o[e.from] = o[e.to] = 1; return o; }, {}) : null;
+    var svg = '<svg class="e" width="' + GW + '" height="' + GH + '" aria-hidden="true">' + edges.map(function (e) {
+      return '<path class="edge' + (e.dash ? ' d' : '') + '" data-e="' + e.id + '" d="' + geo(e).d + '"/>';
     }).join('') + '</svg>';
     var pills = edges.map(function (e) {
       var g = geo(e);
-      return '<div class="pill' + (click ? ' k" data-edge="' + e.id : '') + '" style="left:' + g.x + 'px;top:' + g.y + 'px">' + esc(e.label) + '</div>';
+      return '<div class="pill' + (click ? ' k" data-edge="' + e.id : '') + '" style="left:' + g.x + 'px;top:' + g.y + 'px"><span>' + esc(e.label) + '</span>' +
+        (click ? '<i class="nx">' + ic('ellipsis', 14) + '</i>' : '') + '</div>';
     }).join('');
-    var nodes = Object.keys(CASE.nodes).map(function (id) { return nodeHTML(id, CASE.nodes[id], click); }).join('');
+    var nodes = Object.keys(CASE.nodes).filter(function (id) { return !keep || keep[id]; }).map(function (id) { return nodeHTML(id, CASE.nodes[id], click); }).join('');
     return svg + pills + nodes;
+  }
+  /* the box around the parties of some lines, to fit them in a party's details */
+  function bbox(edgeIds) {
+    var b = [1e9, 1e9, -1e9, -1e9];
+    CASE.edges.forEach(function (e) {
+      if (edgeIds.indexOf(e.id) < 0) return;
+      [e.from, e.to].forEach(function (k) {
+        var n = CASE.nodes[k];
+        b = [Math.min(b[0], n.x), Math.min(b[1], n.y), Math.max(b[2], n.x + NW), Math.max(b[3], n.y + NH)];
+      });
+    });
+    return b;
   }
   function canvasHTML() {
     return '<div class="dots"></div><div class="cv"><div class="graph">' + graphHTML(null, true) + '</div>' +
@@ -943,6 +1167,14 @@
     }).join('') + '</div>';
   }
   /* a bar chart over months: data maps a month index to a number or [agreed, uncertain] */
+  function unitFor(m) {
+    var top = 1;
+    Object.keys(m.data).forEach(function (k) {
+      var v = m.data[k];
+      top = Math.max(top, typeof v === 'number' ? v : v.reduce(function (x, y) { return x + y; }, 0));
+    });
+    return Math.floor(104 / top * 10) / 10;
+  }
   function plot(m, unit, colors) {
     var grid = '<div class="grid" style="top:0"></div><div class="grid" style="top:33.3%"></div><div class="grid" style="top:66.6%"></div><div class="grid" style="bottom:0;border-top-style:solid;border-color:#E4E4E7"></div>';
     var slots = '', axis = '';
@@ -968,57 +1200,73 @@
   }
   function factsHTML() {
     return '<div class="pane" data-pane="facts">' + toolbar('Search facts', 'Add fact') +
-      '<div class="chart"><div class="chead"><b>Facts over time</b>' + chips([['Agreed', 12, COL.agreed], ['Uncertain', 5, COL.uncertain], ['Disputed', 0, COL.disputed]]) + '</div>' +
-      plot(CASE.factMonths, 13, [COL.agreed, COL.uncertain]) + '</div>' +
+      '<div class="chart"><div class="chead"><b>Facts over time</b>' + chips([['Agreed', 78, COL.agreed], ['Uncertain', 21, COL.uncertain], ['Disputed', 6, COL.disputed]]) + '</div>' +
+      plot(CASE.factMonths, unitFor(CASE.factMonths), [COL.agreed, COL.uncertain, COL.disputed]) + '</div>' +
       '<div class="two">' + filters(CASE.factFilters) + '<div>' + CASE.facts.map(function (g) {
         return '<div class="mh">' + g[0] + '</div>' + g[1].map(function (f) {
           return '<div class="row"><time>' + f[0] + '</time><i class="dot" style="background:' + COL[f[1]] + '"></i><p>' + esc(f[2]) + '</p></div>';
         }).join('');
       }).join('') + '</div></div></div>';
   }
-  function actorRows(sel) {
-    return CASE.actors.list.map(function (a) {
-      var dot = a[4] ? '<i class="dot" style="background:' + COL[a[4]] + '"></i>' : '';
-      return '<div class="lrow' + (a[0] === sel ? ' on' : '') + (a[0] ? ' k" data-actor="' + a[0] : '') + '"><span class="ini">' + a[1] + '</span>' +
-        '<div class="lt"><b>' + dot + '<span>' + esc(a[2]) + '</span></b><span>' + esc(a[3]) + '</span></div></div>';
-    }).join('');
+  function actorRow(a, sel) {
+    var dot = a[4] ? '<i class="dot" style="background:' + COL[a[4]] + '"></i>' : '';
+    return '<div class="lrow' + (a[0] === sel ? ' on' : '') + (a[0] ? ' k" data-actor="' + a[0] : '') + '"><span class="ini">' + a[1] + '</span>' +
+      '<div class="lt"><b>' + dot + '<span>' + esc(a[2]) + '</span></b><span>' + esc(a[3]) + '</span></div></div>';
   }
-  function buttons() {
-    return '<div class="acts"><span class="btn">' + ic('crosshair', 14) + 'Focus</span><span class="btn">' + ic('pencil', 13) + 'Edit</span><span class="btn">' + ic('trash-2', 13) + 'Delete</span></div>';
+  /* the list of actors: the factual parties and the people; with a focus, only what it connects (keep) */
+  function actorList(sel, keep) {
+    var f = CASE.actors.list.filter(function (a) { return !keep || keep[a[0]]; });
+    var p = CASE.actors.people.filter(function (a) { return !keep || keep[a[0]]; });
+    function group(name, n, rows) {
+      return '<div class="gl"><span>' + name + '<em>' + n + '</em></span>' + ic('chevron-up', 14) + '</div>' + rows.map(function (a) { return actorRow(a, sel); }).join('');
+    }
+    return group('Factual parties', f.length, f) + (p.length || !keep ? group('Other', keep ? p.length : 25, p) : '');
   }
-  function actorDetail(id) {
+  /* the buttons of a party's or relation's details: Focus, or Exit focus when it is the one in focus */
+  function buttons(kind, id, foc) {
+    var on = foc === id;
+    return '<div class="acts"><span class="btn k" data-' + (on ? 'unfocus' : kind) + '="' + id + '">' + ic('crosshair', 14) + (on ? 'Exit focus' : 'Focus') + '</span>' +
+      '<span class="btn">' + ic('pencil', 13) + 'Edit</span><span class="btn">' + ic('trash-2', 13) + 'Delete</span></div>';
+  }
+  function actorDetail(id, foc) {
     var d = CASE.actors.detail[id];
     return '<div class="dh"><span class="dav">' + d.ini + '</span><div class="dt"><h4>' + esc(d.name) +
-      (d.badge ? '<span class="tag ' + d.badge[1] + '">' + d.badge[0] + '</span>' : '') + '</h4><p>' + esc(d.sub) + '</p></div>' + buttons() + '</div>' +
-      '<div class="mini"><div class="graph" style="transform:translate(46px,28px) scale(.86)">' + graphHTML(d.edges, false) + '</div></div>' +
+      (d.badge ? '<span class="tag ' + d.badge[1] + '">' + d.badge[0] + '</span>' : '') + '</h4><p>' + esc(d.sub) + '</p></div>' + buttons('fn', id, foc) + '</div>' +
+      '<div class="mini"><div class="graph" data-bb="' + bbox(d.edges).join(',') + '">' + graphHTML(d.edges, false) + '</div></div>' +
       '<p class="dtext">' + esc(d.text) + '<span class="cite">[1]</span></p>';
   }
   function actorsHTML() {
     return '<div class="pane" data-pane="actors">' + toolbar('Search name, alias or role', 'Add actor', true) +
       '<div class="two wide"><div class="card"><div class="ch"><b>Actors</b>' + ic('panel-left-close', 15) + '</div>' +
-      '<div class="gl"><span>Factual parties<em>7</em></span>' + ic('chevron-up', 14) + '</div><div data-actors>' + actorRows('ada') + '</div>' +
-      '<div class="gl"><span>Other<em>19</em></span>' + ic('chevron-down', 14) + '</div></div>' +
-      '<div class="det" data-actor-detail>' + actorDetail('ada') + '</div></div></div>';
+      '<div data-actors>' + actorList('ada', null) + '</div></div>' +
+      '<div class="det" data-actor-detail>' + actorDetail('ada', null) + '</div></div></div>';
   }
-  function relRows(sel) {
-    return CASE.relations.list.map(function (id) {
-      var r = CASE.relations.detail[id], a = CASE.nodes[r.a], b = CASE.nodes[r.b];
-      function side(n) {
-        var c = n.kind === 'client' ? COL.client : n.kind === 'opp' ? COL.opp : '';
-        return (c ? '<i class="dot" style="background:' + c + '"></i>' : '') + '<span>' + esc(n.name) + '</span>';
-      }
-      return '<div class="lrow' + (id === sel ? ' on' : '') + ' k" data-rel="' + id + '" style="height:auto;padding:9px 8px;display:block">' +
-        '<div class="pair">' + side(a) + '<s' + (r.type === 'Contractual' ? '' : ' class="d"') + '></s>' + side(b) + '</div>' +
-        '<div class="lt"><span style="margin-top:3px">' + esc(r.label) + '</span></div></div>';
-    }).join('');
+  function relRow(id, sel) {
+    var r = CASE.relations.detail[id], a = CASE.nodes[r.a], b = CASE.nodes[r.b];
+    function side(n) {
+      var c = n.kind === 'client' ? COL.client : n.kind === 'opp' ? COL.opp : '';
+      return (c ? '<i class="dot" style="background:' + c + '"></i>' : '') + '<span>' + esc(n.name) + '</span>';
+    }
+    return '<div class="lrow' + (id === sel ? ' on' : '') + ' k" data-rel="' + id + '" style="height:auto;padding:9px 8px;display:block">' +
+      '<div class="pair">' + side(a) + '<s' + (r.type === 'Contractual' ? '' : ' class="d"') + '></s>' + side(b) + '</div>' +
+      '<div class="lt"><span style="margin-top:3px">' + esc(r.label) + '</span></div></div>';
   }
-  function relDetail(id) {
+  /* the list of relations: between the factual parties and with the other actors; with a focus, only its lines */
+  function relList(sel, keep) {
+    var a = CASE.relations.parties.filter(function (id) { return !keep || keep[id]; });
+    var b = CASE.relations.people.filter(function (id) { return !keep || keep[id]; });
+    function group(name, n, ids) {
+      return '<div class="gl"><span>' + name + '<em>' + n + '</em></span>' + ic('chevron-up', 14) + '</div>' + ids.map(function (id) { return relRow(id, sel); }).join('');
+    }
+    return (a.length || !keep ? group('Between factual parties', a.length, a) : '') + (b.length || !keep ? group('With third parties', keep ? b.length : 12, b) : '');
+  }
+  function relDetail(id, foc) {
     var r = CASE.relations.detail[id], a = CASE.nodes[r.a], b = CASE.nodes[r.b];
     function n(x, role) {
       var dot = x.kind === 'client' ? COL.client : x.kind === 'opp' ? COL.opp : '';
       return '<div class="node ' + x.kind + '"><b>' + esc(x.name) + '</b><span>' + (dot ? '<i class="dot" style="background:' + dot + '"></i>' : '') + '<em>' + esc(role) + '</em></span></div>';
     }
-    return '<div class="dh"><span class="dav">' + ic('link-2', 16) + '</span><div class="dt"><h4>' + esc(a.name + ' – ' + b.name) + '</h4><p>' + esc(r.label) + '</p></div>' + buttons() + '</div>' +
+    return '<div class="dh"><span class="dav">' + ic('link-2', 16) + '</span><div class="dt"><h4>' + esc(a.name + ' – ' + b.name) + '</h4><p>' + esc(r.label) + '</p></div>' + buttons('fe', id, foc) + '</div>' +
       '<div class="rmini">' + n(a, r.aRole) + '<div class="rline' + (r.type === 'Contractual' ? '' : ' d') + '"><em>' + r.type + '</em></div>' + n(b, r.bRole) + '</div>' +
       '<p class="dtext">' + esc(r.text) + r.cite.map(function (c) { return '<span class="cite">[' + c + ']</span>'; }).join('') + '</p>' +
       '<div class="srcs">Sources:' + r.src.map(function (s) { return '<span class="chip">' + ic('file-text', 13, 'pdf') + esc(s) + '</span>'; }).join('') + '</div>';
@@ -1026,14 +1274,13 @@
   function relationsHTML() {
     return '<div class="pane" data-pane="relations">' + toolbar('Search relations', 'Add relation', true) +
       '<div class="two wide"><div class="card"><div class="ch"><b>Relations</b>' + ic('panel-left-close', 15) + '</div>' +
-      '<div class="gl"><span>Between factual parties<em>3</em></span>' + ic('chevron-up', 14) + '</div><div data-rels>' + relRows('transport') + '</div>' +
-      '<div class="gl"><span>With third parties<em>7</em></span>' + ic('chevron-down', 14) + '</div></div>' +
-      '<div class="det" data-rel-detail>' + relDetail('transport') + '</div></div></div>';
+      '<div data-rels>' + relList('rail', null) + '</div></div>' +
+      '<div class="det" data-rel-detail>' + relDetail('rail', null) + '</div></div></div>';
   }
   function procedureHTML() {
     return '<div class="pane" data-pane="procedure">' + toolbar('Search steps', 'Add step') +
-      '<div class="chart"><div class="chead"><b>Steps over time</b>' + chips([['Pre-procedural', 6, COL.pre], ['Procedural', 0, COL.proc]]) + '</div>' +
-      plot(CASE.stepMonths, 52, [COL.pre]) + '</div>' +
+      '<div class="chart"><div class="chead"><b>Steps over time</b>' + chips([['Pre-procedural', 8, COL.pre], ['Procedural', 0, COL.proc]]) + '</div>' +
+      plot(CASE.stepMonths, unitFor(CASE.stepMonths), [COL.pre]) + '</div>' +
       '<div class="two">' + filters(CASE.stepFilters) + '<div>' + CASE.steps.map(function (g) {
         return '<div class="mh">' + g[0] + '</div>' + g[1].map(function (s) {
           return '<div class="row"><time>' + s[0] + '</time><i class="dot" style="background:' + COL.pre + '"></i><p><b>Other step before proceedings</b><span>' + esc(s[1]) + '</span></p></div>';
@@ -1054,7 +1301,7 @@
   function openHTML() {
     var head = '<div class="ch"><b style="flex:none">Filters</b><span class="badge">1</span><span class="sp"></span><u>Clear filters</u>' + ic('panel-left-close', 15) + '</div>';
     return '<div class="pane" data-pane="open">' + toolbar('Search open items', 'Add', false, true) +
-      '<div class="two" style="margin-top:0">' + filters(CASE.openFilters, head) + '<div><div class="mh">High importance<em>17</em></div>' +
+      '<div class="two" style="margin-top:0">' + filters(CASE.openFilters, head) + '<div><div class="mh">High importance<em>5</em></div>' +
       topicRows(CASE.open, 'file-question-mark', COL.uncertain) + '</div></div></div>';
   }
   /* the case menu as the app shows it below 1024 pixels: icons only */
@@ -1091,22 +1338,32 @@
   function plain(s) { return String(s).replace(/\s*\[\[[^\]]+\]\]/g, '').replace(/\*\*/g, ''); }
 
   /* the panel of an analysis page: the grip, an optional title row, the tabs and their panes. Over the map it can be
-     pulled up ("snap"), as the app does when you scroll in it: the map is then hidden. */
+     pulled up ("snap"), as the app does when you scroll in it: the map is then hidden. On the full map ("fixed") it
+     stays down, with only its tabs showing. */
   function panelHTML(o) {
     var tall = !!o.crumb;
     return '<div class="panel' + (o.snap ? ' snap' : '') + '"><div class="phead' + (tall ? ' tall' : '') + (o.grip === false ? ' ng' : '') + '">' +
-      (o.grip === false ? '' : '<div class="grip" data-snap></div>') +
+      (o.grip === false ? '' : '<div class="grip"' + (o.fixed ? '' : ' data-snap') + '></div>') +
       (tall ? '<div class="pcr">' + o.crumb + '<span class="sp"></span>' + o.right + '</div>' : '') +
       '<div class="tabs">' + o.tabs.map(function (t) {
-        return '<div class="tab k" data-tab="' + t.id + '">' + t.name + (t.n ? '<small>' + t.n + '</small>' : '') + '</div>';
+        return '<div class="tab' + (o.fixed ? '' : ' k') + '" data-tab="' + t.id + '">' + t.name + (t.n ? '<small>' + t.n + '</small>' : '') + '</div>';
       }).join('') + '<i class="bar"></i></div>' + (tall ? '' : o.right) + '</div>' +
       '<div class="pbody">' + o.panes + (o.extra || '') + '</div></div>';
   }
-  function factualPanel(snap) {
-    return panelHTML({ snap: snap, tabs: CASE.tabs,
+  /* the Show selector: everyone, or the party or relation in focus with an × to leave it */
+  function selHTML(f) {
+    if (!f) return ic('crosshair', 15) + '<span>Show</span><b>Everyone</b>' + ic('chevron-down', 15);
+    var kinds, name;
+    if (f.t === 'n') { kinds = [CASE.nodes[f.id].kind]; name = CASE.nodes[f.id].name; }
+    else { var e = find(CASE.edges, f.id); kinds = [CASE.nodes[e.from].kind, CASE.nodes[e.to].kind]; name = e.label; }
+    return ic('crosshair', 15) + '<span class="cd">' + kinds.map(function (k) { return '<i class="dot" style="background:' + (COL[k] || COL.other) + '"></i>'; }).join('') + '</span>' +
+      '<b>' + esc(name) + '</b><span class="cx k" data-unfocus>' + ic('x', 14) + '</span>' + ic('chevron-down', 15);
+  }
+  function factualPanel(snap, fixed) {
+    return panelHTML({ snap: snap, fixed: fixed, tabs: CASE.tabs,
       panes: overviewHTML() + factsHTML() + actorsHTML() + relationsHTML() + procedureHTML() + positionsHTML() + openHTML(),
-      right: '<div class="pright"><div class="sel">' + ic('crosshair', 15) + '<span>Show</span><b>Everyone</b>' + ic('chevron-down', 15) + '</div>' +
-        '<span class="ib" data-snap>' + ic(snap ? 'waypoints' : 'chevrons-up', 16) + '</span><span class="ib">' + ic('ellipsis', 16) + '</span></div>' });
+      right: '<div class="pright"><div class="sel" data-sel>' + selHTML(null) + '</div>' +
+        '<span class="ib"' + (fixed ? '' : ' data-snap') + '>' + ic(snap ? 'waypoints' : 'chevrons-up', 16) + '</span><span class="ib">' + ic('ellipsis', 16) + '</span></div>' });
   }
 
   /* ---- the legal analysis ---- */
@@ -1128,31 +1385,54 @@
   }
   function claimDetail(id) {
     var c = find(LEGAL.claims, id);
+    function grp(title, paras) { return '<div class="grp"><h5>' + title + '</h5>' + paras.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') + '</div>'; }
     return '<div class="lgh"><span class="lgi">' + ic('scale', 20) + '</span><div class="lgt"><h4>' + esc(c.title) + '</h4><p>' + esc(c.from) + ' → ' + esc(c.to) + '</p>' +
       '<dl class="dl"><dt>Arises in</dt><dd>' + esc(LEGAL.arises) + '</dd><dt>Type</dt><dd>Asserted</dd></dl></div>' +
       '<span class="del">' + ic('trash-2', 14) + 'Delete</span></div>' +
       '<p class="lgp">' + esc(c.text) + '</p>' +
-      '<div class="abox"><div class="abl">Claim assessment</div><div class="grp"><h5>Assessment</h5>' +
-      c.assess.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') + '</div>' +
-      '<div class="grp"><h5>Relevant legal findings</h5>' + c.findings.map(function (f) { return '<h6>' + esc(f[0]) + '</h6><p>' + rich(f[1]) + '</p>'; }).join('') + '</div></div>';
+      '<div class="abox"><div class="abl">Claim assessment</div>' + grp('Assessment', c.assess) +
+      '<div class="grp"><h5>Relevant legal findings</h5>' + c.findings.map(function (f) { return '<h6>' + esc(f[0]) + '</h6><p>' + rich(f[1]) + '</p>'; }).join('') + '</div>' +
+      grp('What supports the claim and what limits it', c.supports) + grp('What could still change the assessment', c.change) + '</div>' +
+      '<div class="qs"><h5 class="qsh">Underlying legal questions</h5><div class="qsl">' + c.qs.map(function (qid) {
+        var q = find(LEGAL.questions, qid);
+        return '<div class="ulq k" data-lq="' + qid + '">' + ic('circle-question-mark', 16) + '<i class="dot" style="background:' + COL.agreed + '"></i>' +
+          '<div class="ulqt"><b>' + esc(q.title) + '</b><span>' + esc(plain(q.conclusion)) + '</span></div><span class="uqo">' + ic('arrow-up-right', 14) + '</span>' + ic('chevron-down', 16) + '</div>';
+      }).join('') + '</div></div>';
   }
   function questionRows(sel) {
     return LEGAL.groups.map(function (g, gi) {
-      return navGroup(g, LEGAL.questions.filter(function (q) { return q.group === gi; }).map(function (q) {
+      var qs = LEGAL.questions.filter(function (q) { return q.group === gi; });
+      return qs.length ? navGroup(g, qs.map(function (q) {
         return '<div class="nvi k' + (q.id === sel ? ' on' : '') + '" data-q="' + q.id + '"><i class="dot" style="background:' + COL.agreed + '"></i>' +
           '<div><b>' + esc(q.title) + '</b><span>' + esc(plain(q.conclusion)) + '</span></div></div>';
-      }));
+      })) : '';
     }).join('');
+  }
+  /* a criterion: its status (met, not met or open; some are an exception or a defence), and what the app shows
+     when it is opened: the kind of criterion, the rule, how it applies to the facts, and what holds it up */
+  var CRIT = { me: ['k', 'Met, established'], ml: ['k', 'Met, likely'], nl: ['n', 'Not met, likely'], op: ['', 'Open'], na: ['', 'Not applicable'] };
+  function critHTML(c) {
+    var st = CRIT[c[0]], lead = st[0] === 'k' ? ic('check', 16, 'crk') : st[0] === 'n' ? ic('x', 16, 'crn') : '<i class="crd"></i>';
+    return '<div class="cr"><div class="crh k" data-crit><span class="crlead">' + lead + '</span><div class="crt"><b>' + rich(c[2]) + '</b>' +
+      '<span>' + (c[1] ? c[1] + ' · ' : '') + st[1] + '</span></div>' + ic('chevron-down', 16, 'crc') + '</div>' +
+      '<div class="crx"><div><em>' + c[3] + '</em><p>' + rich(c[4]) + '</p></div><div><p>' + rich(c[5]) + '</p>' + (c[6] ? '<em>' + c[6] + '</em>' : '') + '</div></div></div>';
   }
   function questionDetail(id) {
     var q = find(LEGAL.questions, id);
     return '<div class="lgh"><span class="lgi">' + ic('circle-question-mark', 20) + '</span><div class="lgt"><h4>' + esc(q.title) + '</h4>' +
       '<p class="qsub">The whole matter · ' + LEGAL.groups[q.group] + '</p></div><span class="del">' + ic('trash-2', 14) + 'Delete</span></div>' +
       '<div class="lgq"><div class="abox"><div class="abl">Conclusion</div><p>' + rich(q.conclusion) + '</p></div></div>' +
-      (q.text ? '<p class="lgp" style="margin-bottom:0">' + rich(q.text) + '</p>' : '') + '<div class="qhr"></div>' +
-      '<div class="qfh">Legal framework</div>' + q.frame.map(function (f) {
-        return '<div class="qf"><a>' + esc(f[0]) + '</a><p>' + esc(f[1]) + '</p><em>' + ic('chevron-right', 12) + 'Why it matters</em></div>';
-      }).join('');
+      (q.text ? '<p class="lgp" style="margin-bottom:0">' + rich(q.text) + '</p>' : '') +
+      '<div class="qs"><h5 class="qsh">Legal framework</h5><div class="qsl">' + q.frame.map(function (f) {
+        return '<div class="qf"><a>' + esc(f[0]) + '</a><p>' + esc(f[1]) + '</p><em class="k" data-why>' + ic('chevron-right', 12) + 'Why it matters</em><p class="why">' + esc(f[2]) + '</p></div>';
+      }).join('') +
+      '<div class="how k" data-how>' + ic('chevron-right', 14) + 'How Alice applies it<i>' + q.how.length + '</i></div><ul class="howl">' + q.how.map(function (h) {
+        return '<li>' + rich(h[0]) + '<span>' + esc(h[1]) + '</span></li>';
+      }).join('') + '</ul></div></div>' +
+      '<div class="qs" data-crits><h5 class="qsh">Criteria</h5><div class="crl">' + q.crit.map(critHTML).join('') + '</div></div>' +
+      '<div class="qs rs"><h5 class="qsh">Reasoning</h5><div class="qsl">' + q.reason.map(function (r) {
+        return '<h6>' + esc(r[0]) + '</h6>' + r[1].map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('');
+      }).join('') + '</div></div>';
   }
   function assessmentHTML() {
     return '<div class="abox full"><div class="abl">Assessment of this matter</div>' + LEGAL.assessment.map(function (s) {
@@ -1351,7 +1631,8 @@
   function pageHTML(view, whole) {
     switch (view) {
       case 'facts': return factualPanel(true);
-      case 'understand': case 'map': return canvasHTML() + factualPanel(false);
+      case 'understand': return canvasHTML() + factualPanel(false);
+      case 'map': return canvasHTML() + factualPanel(false, true);
       case 'legal': return legalHTML();
       case 'ask': return askHTML(whole);
       case 'strategize': case 'strategy': return strategyHTML();
@@ -1371,13 +1652,14 @@
   /* ---------- behaviour ---------- */
   var LABELS = { understand: CASE.label, facts: CASE.label, map: CASE.label, strategize: STRAT.label, strategy: STRAT.label,
     execute: LETTER.label, rewrite: LETTER.label, legal: LEGAL.label, ask: ASK.label, argument: ARG.label, templates: TPL.label };
-  var START = { understand: 'overview', facts: 'facts', map: 'relations', legal: 'claims', strategize: 'paths', strategy: 'paths' };
+  var START = { understand: 'overview', facts: 'facts', map: 'overview', legal: 'claims', strategize: 'paths', strategy: 'paths' };
 
   function mount(host) {
     if (host.shadowRoot) return;
     var asked = (host.getAttribute('data-alice-mockup') || '').toLowerCase();
     var view = FULL[asked] || FOCUS[asked] ? asked : 'understand';
     var whole = !!FULL[view] || host.hasAttribute('data-alice-app'), focus = !whole;   /* data-alice-app: the whole app around one page */
+    var full = view === 'map';                  /* the map on the whole page, the panel down to its tabs */
     var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style>' + appHTML(view, whole);
     if (!host.hasAttribute('role')) host.setAttribute('role', 'img');
@@ -1389,10 +1671,12 @@
     var rwc = $('.rwc'), tail = $('[data-tail]'), fab = $('.fab'), stb = $('[data-stb]');
     var pop = $('[data-cpop]'), dvw = $('[data-dvw]'), msgs = $('[data-msgs]');
     var current = null, scale = 1, popT = 0, cvH = 0, snapped = false, snapLock = 0;
+    var foc = null, curActor = 'ada', curRel = 'rail', critHold = false;
+    if (full) app.classList.add('fs');
     /* with data-alice-explore, the analysis page behaves like the app: scrolling down slides the panel up over the
        map, then scrolls in the panel; scrolling up from its top brings the map back. The grip and the expand button
        do the same. */
-    var canSnap = !!(cv && panel && host.hasAttribute('data-alice-explore'));
+    var canSnap = !!(cv && panel && !full && host.hasAttribute('data-alice-explore'));
 
     /* fit the drawing to the element: the app keeps its width and takes the element's height. The whole app is
        drawn at the desktop width (the tablet width in a small element); one page at least at the app's tablet
@@ -1418,21 +1702,50 @@
       if (rwc && whole) rwc.scrollTop = strip && tail ? Math.max(0, tail.offsetTop - 8) : 0;
       if (cv) {
         var mainH = H - TOP;
-        cvH = Math.round(Math.min(Math.max(mainH * (view === 'map' ? 0.56 : strip ? 0.55 : 0.472), 230), 440));
+        cvH = full ? mainH - 64 : Math.round(Math.min(Math.max(mainH * (strip ? 0.55 : 0.472), 230), 440));
         cv.style.height = cvH + 'px';
         panel.style.top = (snapped ? 0 : cvH) + 'px';
-        /* the map fits between the top and the zoom control, like the app's "fit view" */
-        var gw = 512 + NW, gh = 194 + NH, room = cvH - 16 - 42 - 16 - 24, gy;
-        if (view === 'map') room = cvH - 54 - 16 - 42 - 12;    /* one page: keep the map clear of the controls on top */
-        var z = Math.floor(Math.min(1, room / gh, (mw - 96) / gw) * 20) / 20;
-        var gx = Math.round((mw - gw * z) / 2);
-        if (view === 'map') gy = Math.round(54 + (room - gh * z) / 2);
-        else gy = Math.max(20, Math.round(cvH - 16 - 42 - 16 - gh * z));
-        graph.style.transform = 'translate(' + gx + 'px,' + gy + 'px) scale(' + z + ')';
-        zoomLabel.textContent = Math.round(z * 100) + '%';
+        placeGraph(mw);
       }
+      fitMini();
       moveBar(false);
       tabInView();
+      if (critHold) toCriteria();
+    }
+    /* the map: on the full page it fits between the controls on top and the zoom control (the app's "fit view", at
+       least 50%: lower down it is cut off). Above the panel the app shows it larger and the panel
+       covers its lower part, so there the rows from the top down to the client stay in view above the zoom control. */
+    function placeGraph(mw) {
+      var z, gx, gy;
+      if (full) {
+        var roomH = cvH - 54 - 70;
+        z = Math.max(0.5, Math.floor(Math.min(1, roomH / GH, (mw - 64) / GW) * 20) / 20);
+        gx = Math.round((mw - GW * z) / 2);
+        gy = Math.round(54 + Math.max(0, (roomH - GH * z) / 2));
+      } else {
+        var rows = CASE.nodes.ada.y + NH;
+        z = Math.floor(Math.min(1, Math.max(0.5, (cvH - 86) / rows), (mw - 64) / GW) * 20) / 20;
+        gx = Math.round((mw - GW * z) / 2);
+        gy = Math.round(cvH - 74 - rows * z);
+      }
+      graph.style.transform = 'translate(' + gx + 'px,' + gy + 'px) scale(' + z + ')';
+      zoomLabel.textContent = Math.round(z * 100) + '%';
+    }
+    /* the small map in a party's details: its lines and the parties they connect, fitted to the box */
+    function fitMini() {
+      [].forEach.call(root.querySelectorAll('.mini .graph'), function (g) {
+        var b = g.getAttribute('data-bb').split(',').map(Number), box = g.parentNode, bw = box.clientWidth, bh = box.clientHeight;
+        if (!bw || !bh) return;
+        var w = b[2] - b[0], h = b[3] - b[1], z = Math.min(0.9, (bw - 48) / w, (bh - 40) / h);
+        g.style.transform = 'translate(' + Math.round((bw - w * z) / 2 - b[0] * z) + 'px,' + Math.round((bh - h * z) / 2 - b[1] * z) + 'px) scale(' + z + ')';
+      });
+    }
+    /* data-alice-tab="criteria": the legal questions, scrolled so the criteria of the chosen question are at the top */
+    function toCriteria() {
+      var pane = root.querySelector('[data-pane="questions"]'), h = pane && pane.querySelector('[data-crits]');
+      if (!h || !scale) return;
+      pane.scrollTop = 0;
+      pane.scrollTop = Math.max(0, Math.round((h.getBoundingClientRect().top - pane.getBoundingClientRect().top) / scale - 16));
     }
     /* keep the chosen tab in view where the row of tabs is cut off */
     function tabInView() {
@@ -1467,18 +1780,69 @@
       tabInView();
       moveBar(!quiet);
     }
+    /* what a party or relation in focus connects on the map */
+    function related(f) {
+      var nodes = {}, edges = {};
+      if (f.t === 'n') {
+        nodes[f.id] = 1;
+        CASE.edges.forEach(function (e) { if (e.from === f.id || e.to === f.id) { edges[e.id] = 1; nodes[e.from] = nodes[e.to] = 1; } });
+      } else { var e = find(CASE.edges, f.id); edges[e.id] = 1; nodes[e.from] = nodes[e.to] = 1; }
+      return { nodes: nodes, edges: edges };
+    }
     function setActor(id) {
-      var rows = root.querySelector('[data-actors]'), card = rows.parentNode;
-      rows.innerHTML = actorRows(id);
-      root.querySelector('[data-actor-detail]').innerHTML = actorDetail(id);
+      var rows = root.querySelector('[data-actors]');
+      if (!rows) return;
+      var card = rows.parentNode;
+      curActor = id;
+      rows.innerHTML = actorList(id, foc ? related(foc).nodes : null);
+      root.querySelector('[data-actor-detail]').innerHTML = actorDetail(id, foc && foc.id);
+      fitMini();
       /* keep the chosen row in view, as the app does */
       var row = rows.querySelector('.on'), pane = card.closest('.pane');
       var vis = pane.clientHeight - card.offsetTop;
       card.scrollTop = row ? Math.max(0, row.offsetTop + row.offsetHeight + 12 - vis) : 0;
     }
     function setRel(id) {
-      root.querySelector('[data-rels]').innerHTML = relRows(id);
-      root.querySelector('[data-rel-detail]').innerHTML = relDetail(id);
+      var rows = root.querySelector('[data-rels]');
+      if (!rows) return;
+      curRel = id;
+      rows.innerHTML = relList(id, foc ? related(foc).edges : null);
+      root.querySelector('[data-rel-detail]').innerHTML = relDetail(id, foc && foc.id);
+    }
+    /* a party ('n') or a relation ('e') in focus, as the app does it: it stays with what it connects, the rest fades,
+       the Show selector names it and the tabs count what belongs to it. On the analysis page the panel shows its
+       details; on the full map the panel stays down. setFocus(null) shows everyone again. */
+    function setFocus(t, id) {
+      if (!graph) return;
+      foc = t ? { t: t, id: id } : null;
+      var r = foc ? related(foc) : null;
+      graph.classList.toggle('fo', !!foc);
+      [].forEach.call(graph.querySelectorAll('[data-node]'), function (n) {
+        var k = n.getAttribute('data-node');
+        n.classList.toggle('hi', !!r && !!r.nodes[k]);
+        n.classList.toggle('pk', !!foc && foc.t === 'n' && foc.id === k);
+      });
+      [].forEach.call(graph.querySelectorAll('[data-edge]'), function (p) {
+        var k = p.getAttribute('data-edge');
+        p.classList.toggle('hi', !!r && !!r.edges[k]);
+        p.classList.toggle('pk', !!foc && foc.t === 'e' && foc.id === k);
+      });
+      [].forEach.call(graph.querySelectorAll('[data-e]'), function (p) { p.classList.toggle('hi', !!r && !!r.edges[p.getAttribute('data-e')]); });
+      var sel = root.querySelector('[data-sel]');
+      sel.classList.toggle('on', !!foc);
+      sel.innerHTML = selHTML(foc);
+      var c = foc && CASE.focus[id], n = foc ? { facts: c[0], actors: Object.keys(r.nodes).length, relations: Object.keys(r.edges).length,
+        procedure: c[1], positions: c[2], open: c[3] } : null;
+      CASE.tabs.forEach(function (tb) {
+        var sm = root.querySelector('[data-tab="' + tb.id + '"] small');
+        if (sm) sm.textContent = n ? n[tb.id] : tb.n;
+      });
+      if (full) { if (foc) setTab(foc.t === 'n' ? 'actors' : 'relations', true); }
+      else if (foc && foc.t === 'n') { setActor(id); setTab('actors'); }
+      else if (foc) { setRel(id); setTab('relations'); }
+      else { setActor(curActor); setRel(curRel); }
+      moveBar(false);
+      tabInView();
     }
     /* Strategy: choosing a path shows its arguments and makes it the chosen direction */
     function setPath(i) {
@@ -1493,6 +1857,7 @@
     function setQuestion(id) {
       root.querySelector('[data-qs]').innerHTML = questionRows(id);
       root.querySelector('[data-q-detail]').innerHTML = questionDetail(id);
+      root.querySelector('[data-pane="questions"]').scrollTop = 0;
     }
     function setFolder(id) {
       root.querySelector('[data-bw]').innerHTML = browseHTML(id);
@@ -1627,15 +1992,27 @@
       function done() { ans.classList.remove('ld'); setTitle(ASK.title); }
     }
 
-    /* clicks: tabs, parties and lines on the map, rows in the lists, cards, folders, citations and sources */
+    /* clicks: tabs, parties and lines on the map (focus), rows in the lists, cards, folders, the criteria and the other
+       folds of a legal question, citations and sources */
     root.addEventListener('click', function (ev) {
-      var el = ev.target.closest('[data-tab],[data-node],[data-edge],[data-actor],[data-rel],[data-path],[data-claim],[data-q],[data-toggle],[data-dg],[data-c],[data-n],[data-doc],[data-close],[data-snap]');
+      var el = ev.target.closest('[data-tab],[data-node],[data-edge],[data-unfocus],[data-fn],[data-fe],[data-actor],[data-rel],[data-path],[data-claim],[data-q],[data-lq],[data-crit],[data-how],[data-why],[data-toggle],[data-dg],[data-c],[data-n],[data-doc],[data-close],[data-snap]');
+      critHold = false;
       if (!el || !el.hasAttribute('data-c')) { if (!(el && el.hasAttribute('data-n'))) closePop(); }
-      if (!el) return;
+      if (!el) {
+        if (foc && ev.target.closest('.cv') && !ev.target.closest('.ctl,.zoom,.loose')) setFocus(null);
+        return;
+      }
       var d = el.dataset;
-      if (d.tab) setTab(d.tab);
-      else if (d.node) { setActor(d.node); setTab('actors'); }
-      else if (d.edge) { setRel(d.edge); setTab('relations'); }
+      if (d.tab) { if (!full) setTab(d.tab); }
+      else if (d.node) setFocus(foc && foc.t === 'n' && foc.id === d.node ? null : 'n', d.node);
+      else if (d.edge) setFocus(foc && foc.t === 'e' && foc.id === d.edge ? null : 'e', d.edge);
+      else if (el.hasAttribute('data-unfocus')) setFocus(null);
+      else if (d.fn) setFocus('n', d.fn);
+      else if (d.fe) setFocus('e', d.fe);
+      else if (d.lq) { setTab('questions'); setQuestion(d.lq); }
+      else if (el.hasAttribute('data-crit')) el.parentNode.classList.toggle('open');
+      else if (el.hasAttribute('data-how')) el.classList.toggle('open');
+      else if (el.hasAttribute('data-why')) el.parentNode.classList.toggle('open');
       else if (d.actor) setActor(d.actor);
       else if (d.rel) setRel(d.rel);
       else if (d.path) setPath(+d.path);
@@ -1666,6 +2043,8 @@
 
     /* data-alice-explore: after a click the visitor can scroll inside the drawing, until the pointer leaves it or
        they tap elsewhere on the page */
+    host.addEventListener('wheel', function () { critHold = false; }, { passive: true });
+    host.addEventListener('touchstart', function () { critHold = false; }, { passive: true });
     if (host.hasAttribute('data-alice-explore')) {
       host.addEventListener('pointerdown', function () { app.classList.add('explore'); });
       host.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') app.classList.remove('explore'); });
@@ -1708,11 +2087,17 @@
     /* data-alice-tab: the tab to start on, and to switch to when the page changes it */
     function wanted() {
       var t = (host.getAttribute('data-alice-tab') || '').toLowerCase();
+      if (t === 'criteria' && view === 'legal') return t;
       return /^[a-z]+$/.test(t) && root.querySelector('[data-pane="' + t + '"]') ? t : null;
     }
+    function goTab(t, quiet) {
+      critHold = t === 'criteria';
+      setTab(critHold ? 'questions' : t, quiet);
+      if (critHold) toCriteria();
+    }
     if (panel) {
-      setTab(wanted() || START[view], true);
-      if ('MutationObserver' in window) new MutationObserver(function () { var t = wanted(); if (t) setTab(t); })
+      goTab(wanted() || START[view], true);
+      if ('MutationObserver' in window) new MutationObserver(function () { var t = wanted(); if (t) goTab(t); })
         .observe(host, { attributes: true, attributeFilter: ['data-alice-tab'] });
     }
 
