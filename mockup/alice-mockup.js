@@ -1,28 +1,46 @@
-/*! Alice website: app mockups. github.com/alicelegaltech/alice-website-assets
-    Draws a coded copy of the Alice app inside every element with data-alice-mockup, so it stays sharp at
-    any size: "understand" is the factual analysis of a case (its tabs can be clicked), "strategize" is the
-    strategic paths for the client, each with its risk and the arguments behind it (a path can be clicked;
-    the app has no strategy screen yet, so its layout follows the website's earlier still), and "execute" is
-    the Rewrite screen of a letter Alice drafted in the Document Generator: the letter with its sources, next
-    to the options it was written with (the submission it answers, instructions, sources).
-    In a small element it shows the app's own tablet layout, with the case menu as a strip of icons; there the
-    app puts the options under the letter, so "execute" shows the place where the letter ends and they begin.
-    The case is fictional (Harry Logistics) and the text is English.
-    Anything inside the element (the still image) stays as the fallback until this file has run.
-    The drawing is hidden from screen readers and search snippets: the element gets role="img" and one
-    short label, and should carry data-nosnippet in the page. Icons: Lucide (ISC licence). */
+/*! Alice website: app mockups v1.10.1. github.com/alicelegaltech/alice-website-assets
+    Draws a coded copy of the Alice app inside every element with data-alice-mockup, so it stays sharp at any
+    size. The case is fictional (Harry Logistics) and the text is English.
+    The whole app (rail, case menu and a page), for wide frames:
+      "understand"  the factual analysis: the map of the parties, with tabs for the facts, actors, relations…
+      "strategize"  the Strategy page (the app has no strategy screen yet: this page is made from its own parts)
+      "execute"     the Rewrite screen of a letter Alice drafted in the Document Generator
+    One page of the app, without the rail and the case menu, drawn narrower so the text stays larger:
+      "facts"      the factual analysis scrolled to its tabs, on Facts
+      "legal"      the legal analysis scrolled to its tabs, on Claims
+      "map"        the case map, with the relations under it
+      "ask"        Ask Alice: a question and the answer with its sources (plays once, when first shown)
+      "strategy"   the Strategy page on its own
+      "argument"   an argument with its draft, reasoning and counter-argument
+      "rewrite"    the Rewrite screen of the drafted letter
+      "templates"  the Document Generator with the firm's own template folders
+    Options on the element: data-alice-tab="…" picks the tab it starts on, and switches it when changed
+    (strategy: paths, strengthen, next; legal: assessment, claims, questions; facts and map: overview, facts,
+    actors, relations, procedure, positions, open); data-alice-explore lets the visitor scroll inside the drawing
+    after clicking it, until the pointer leaves or they tap elsewhere; the event "alice-mockup:play" on the
+    element replays the Ask Alice answer.
+    In a small element the whole app shows the app's tablet layout, with the case menu as a strip of icons.
+    Anything inside the element (the still image) stays as the fallback until the drawing is made, which
+    happens when the element comes near the screen.
+    The drawing is hidden from screen readers and search snippets: the element gets role="img" and one short
+    label, and should carry data-nosnippet in the page. Icons: Lucide (ISC licence). */
 (function () {
   'use strict';
   if (!window.ShadowRoot || !Element.prototype.attachShadow) return;
   var hosts = [].slice.call(document.querySelectorAll('[data-alice-mockup]'));
   if (!hosts.length) return;
 
-  var W = 1440, WS = 1000; /* the app is drawn at this width (WS in a small element), then scaled to fit */
-  var RAIL = 80, MENU = 256, STRIP = 64, TOP = 48, MAIN = W - RAIL - MENU;
-  var NW = 224, NH = 58; /* a node on the case map at 100% */
+  var W = 1440, WS = 1000;              /* the whole app is drawn at this width (WS in a small element), then scaled */
+  var FW = 856, FX = 1104, FN = 600;    /* one page: at least the app's tablet width, at most its desktop width;
+                                           FN in an element narrower than 560 pixels */
+  var RAIL = 80, MENU = 256, STRIP = 64, TOP = 48;
+  var NW = 224, NH = 58;                /* a node on the case map at 100% */
+  var FULL = { understand: 1, strategize: 1, execute: 1 };
+  var FOCUS = { facts: 1, legal: 1, map: 1, ask: 1, strategy: 1, argument: 1, rewrite: 1, templates: 1 };
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- icons ---------- */
-  var ICONS = {"arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","book-open-check":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4\"/><path d=\"M6 12H2\"/><path d=\"M12 6V2\"/><path d=\"M12 22v-4\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","file-plus-corner":"<path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M14 19h6\"/><path d=\"M17 16v6\"/>","file-question-mark":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 17h.01\"/><path d=\"M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","gallery-horizontal-end":"<path d=\"M2 7v10\"/><path d=\"M6 5v14\"/><rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","maximize-2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","message-square":"<path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>"};
+  var ICONS = {"arrow-left":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","arrow-up":"<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>","book-open-check":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","bookmark":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","calendar-clock":"<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v3\"/><path d=\"M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338\"/><path d=\"M3 9h5.859\"/><path d=\"M8 2v3\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>","chart-network":"<path d=\"m13.11 7.664 1.78 2.672\"/><path d=\"m14.162 12.788-3.324 1.424\"/><path d=\"m20 4-6.06 1.515\"/><path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><circle cx=\"12\" cy=\"6\" r=\"2\"/><circle cx=\"16\" cy=\"12\" r=\"2\"/><circle cx=\"9\" cy=\"15\" r=\"2\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","chevron-up":"<path d=\"m18 15-6-6-6 6\"/>","chevrons-up":"<path d=\"m17 11-5-5-5 5\"/><path d=\"m17 18-5-5-5 5\"/>","chevrons-up-down":"<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4\"/><path d=\"M6 12H2\"/><path d=\"M12 6V2\"/><path d=\"M12 22v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","file-plus-corner":"<path d=\"M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M14 19h6\"/><path d=\"M17 16v6\"/>","file-question-mark":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M12 17h.01\"/><path d=\"M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3\"/>","file-search":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"11.5\" cy=\"14.5\" r=\"2.5\"/><path d=\"M13.3 16.3 15 18\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","files":"<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\"/><path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","folder":"<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","gallery-horizontal-end":"<path d=\"M2 7v10\"/><path d=\"M6 5v14\"/><rect width=\"12\" height=\"18\" x=\"10\" y=\"3\" rx=\"2\"/>","gavel":"<path d=\"m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381\"/><path d=\"m16 16 6-6\"/><path d=\"m21.5 10.5-8-8\"/><path d=\"m8 8 6-6\"/><path d=\"m8.5 7.5 8 8\"/>","git-branch":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\"/><path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\"/><path d=\"m21 3 1 11h-2\"/><path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\"/><path d=\"M3 4h8\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","landmark":"<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>","layout-grid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","layout-template":"<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>","library":"<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","link-2":"<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","list-filter":"<path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/>","loader-circle":"<path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","maximize-2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","message-square":"<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>","messages-square":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","panel-left-close":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m16 15-3-3 3-3\"/>","panel-left-open":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>","pen-line":"<path d=\"M13 21h8\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","reply":"<path d=\"M20 18v-2a4 4 0 0 0-4-4H4\"/><path d=\"m9 17-5-5 5-5\"/>","route":"<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><circle cx=\"6\" cy=\"5\" r=\"3\"/>","scale":"<path d=\"M12 3v18\"/><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M7 21h10\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","square-pen":"<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\"/><path d=\"m14 7 3 3\"/><path d=\"M5 6v4\"/><path d=\"M19 14v4\"/><path d=\"M10 2v2\"/><path d=\"M7 8H3\"/><path d=\"M21 16h-4\"/><path d=\"M11 3H9\"/>","waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","zoom-in":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>","zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>"};
   function ic(name, size, extra) {
     return '<svg class="ic' + (extra ? ' ' + extra : '') + '" width="' + size + '" height="' + size +
       '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"' +
@@ -33,6 +51,11 @@
   function logo(id) { return LOGO.replace(/alg/g, 'alg-' + id); } /* each copy needs its own fade */
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  /* [[n]] in a text marks a citation, **x** a phrase the app sets in bold */
+  function rich(s) {
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[\[([^\]]+)\]\]/g, '<span class="cite rc">[$1]</span>');
   }
 
   /* ---------- the case (fictional) ---------- */
@@ -95,7 +118,29 @@
       ['October 2024', [
         ['14 Oct 2024', 'agreed', 'ADA placed a new booking for super-express rail transport. According to Sofie Claes, the goods were ready at the manufacturer in Ningbo.'],
         ['14 Oct 2024', 'agreed', 'Bas Mulder confirmed the new order on behalf of Harry Logistics and wrote that Harry Logistics was relying on the previous quotation.'],
-        ['15 Oct 2024', 'uncertain', 'According to Hanne Ada, the Russian authorities reported that certain goods, including the electric motors ADA had bought, could be blocked during rail transport to Belgium.']
+        ['15 Oct 2024', 'uncertain', 'According to Hanne Ada, the Russian authorities reported that certain goods, including the electric motors ADA had bought, could be blocked during rail transport to Belgium.'],
+        ['15 Oct 2024', 'uncertain', 'According to ADA, its supplier contacted Harry Logistics in China about the risk, and Harry Logistics replied that the Russian notice would not affect the goods.'],
+        ['25 Oct 2024', 'agreed', 'Sofie Claes asked Anouk Visser to check whether the report about additional Russian controls on rail shipments was correct, and pointed out that products of the manufacturer in Ningbo were on the watchlist.'],
+        ['29 Oct 2024', 'agreed', 'Anouk Visser replied that the measure had taken effect on 20 October and that the customer had to decide whether to accept the risk of inspection or seizure.'],
+        ['29 Oct 2024', 'uncertain', 'According to ADA, the train had already left at 00:00 when Harry Logistics’ reply came.'],
+        ['30 Oct 2024', 'uncertain', 'According to Harry Logistics, the cargo was classified as dual-use goods under the Russian rules.']
+      ]],
+      ['November 2024', [
+        ['12 Nov 2024', 'agreed', 'Harry Logistics reported that both containers were held at the border for inspection.']
+      ]],
+      ['December 2024', [
+        ['9 Dec 2024', 'agreed', 'Harry Logistics wrote that returning the containers to China was being considered.']
+      ]],
+      ['February 2025', [
+        ['3 Feb 2025', 'uncertain', 'According to ADA, it sent other motors to its end customer by air freight to make up for the delay.'],
+        ['27 Feb 2025', 'agreed', 'Harry Logistics wrote that ADA would be held liable for all costs Harry Logistics incurs because of the situation with the containers.'],
+        ['28 Feb 2025', 'agreed', 'ADA rejected those costs and held Harry Logistics liable for the delay damage and the cost of the air freight.']
+      ]],
+      ['March 2025', [
+        ['14 Mar 2025', 'agreed', 'Harry Logistics sent ADA an invoice for the extra container costs.']
+      ]],
+      ['May 2025', [
+        ['6 May 2025', 'agreed', 'Harry Logistics reported that both containers had been released and that the goods were on their way to Belgium.']
       ]]
     ],
     factFilters: [['Status', [['Disputed', 0, COL.disputed], ['Uncertain', 6, COL.uncertain], ['Agreed', 17, COL.agreed], ['No date', 6, '#D4D4D8']]],
@@ -189,31 +234,192 @@
     parties: HL
   };
 
-  /* the strategic paths for the client (Strategize). Each argument names the case document it comes from. */
+
+  /* the documents of the case, as the app names them in source chips (the chips cut long names short) */
   var DOCS = { russia: 'RE Russia decides to stop certa…', eurasia: 'FW Eurasia rail - ADA shipments…',
     dossier: 'FW_ Dossier_Ada_Harry_Logistic…', booking: 'FW Booking confirmation LCL rai…', offer: 'DBLI047225 - Import LCL _1-10-…' };
+
+  /* Strategy (the app has no strategy screen yet; this page is made from its own parts): the paths for the client,
+     what would strengthen the position, and the next steps as parallel tracks. Each argument names its document. */
   var STRAT = {
-    label: 'The Alice app: strategic paths for the client in a case, each with its risk and the arguments behind it.',
-    kicker: 'Strategize · Client perspective', title: 'Strategic paths for ADA Concept & Support',
+    label: 'The Alice app: the strategy for the client in a case, with the paths and their risks, what would strengthen the position and the next steps.',
+    objective: 'Quick resolution',
+    tabs: [{ id: 'paths', name: 'Paths', n: 3 }, { id: 'strengthen', name: 'Strengthen', n: 7 }, { id: 'next', name: 'Next steps', n: 6 }],
     paths: [
       { title: 'Hold Harry Logistics liable for the delay', tag: 'Strongest', risk: 'medium',
         text: 'Harry warned about the Russian controls too late. ADA claims the delay damage and the cost of the replacement air freight.',
         args: [['ADA asked Harry for clarity about the extra Russian controls before departure.', 'russia'],
           ['According to ADA, Harry’s answer only came after the train had left.', 'eurasia'],
-          ['The delay forced ADA to send replacement motors by air freight.', 'dossier']] },
+          ['The delay forced ADA to send replacement motors by air freight.', 'dossier']],
+        resp: [['ADA heard of the risk from its own supplier and still chose to ship by rail.', 'eurasia']] },
       { title: 'Contest the extra container costs', tag: 'Reinforcement', risk: 'medium',
         text: 'The quotation Harry relies on was overtaken by the order confirmation, so its limits may not apply.',
         args: [['ADA placed a new booking on 14 October 2024, confirmed with its own order confirmation.', 'booking'],
-          ['The quotation dates from 29 May 2023, well before this booking.', 'offer']] },
+          ['The quotation dates from 29 May 2023, well before this booking.', 'offer']],
+        resp: [['The order confirmation refers to the earlier quotation, so its terms still apply.', 'booking']] },
       { title: 'Negotiated settlement', tag: 'Commercial', risk: 'low',
         text: 'Share the extra costs of the delay against a discharge, and avoid proceedings over Harry’s role.',
-        args: [['Both sides claim costs from each other, and neither claim has been settled yet.', 'eurasia']] }
+        args: [['Both sides claim costs from each other, and neither claim has been settled yet.', 'eurasia']],
+        resp: [['Harry has already said it holds ADA liable for all container costs.', 'eurasia']] }
+    ],
+    strengthen: [
+      ['Evidence to obtain', 'file-search', '#4A74B4', [
+        ['Departure record of the October train', 'Shows that the train left before Harry Logistics’ reply of 29 October 2024.'],
+        ['Reply from Harry Logistics’ team in China', 'The message in which the team in China told the supplier that the notice would not affect the goods.'],
+        ['Invoices for the replacement air freight', 'Needed to prove the amount of the damage.']]],
+      ['Weaknesses to address', 'triangle-alert', '#EF4444', [
+        ['The limitation in the quotation', 'Harry Logistics relies on the quotation of 29 May 2023. Show that the order confirmation replaced it.'],
+        ['ADA heard of the risk from its supplier', 'Harry Logistics may argue that ADA accepted the risk. Show that ADA asked for a check before departure.']]],
+      ['Actions', 'list-checks', '#16A34A', [
+        ['Send Harry Logistics a notice of liability', 'Puts the claim on record before the container costs are settled.'],
+        ['Ask the supplier for a written statement', 'Confirms what Harry Logistics’ team in China said on 15 October 2024.']]]
+    ],
+    strengthenFilters: [['Kind', [['Evidence', 3, '#4A74B4'], ['Weaknesses', 2, '#EF4444'], ['Actions', 2, '#16A34A']]],
+      ['Path', [['Path 01', 5], ['Path 02', 1], ['Path 03', 1]]]],
+    next: [
+      { title: 'Negotiate a settlement', icon: 'handshake', weeks: 'Weeks 1–4', steps: [
+        ['Week 1', 'Send the rebuttal letter to Harry Logistics', ['reply', 'Rebuttal Letter']],
+        ['Week 2', 'Propose a meeting about the container costs'],
+        ['Week 4', 'Draft the settlement agreement', ['handshake', 'Settlement agreement']]] },
+      { title: 'Prepare proceedings', icon: 'gavel', weeks: 'Weeks 2–8', steps: [
+        ['Week 2', 'Collect the departure and inspection records'],
+        ['Week 5', 'Send a notice of default', ['mail', 'Notice of default']],
+        ['Week 8', 'Draft the writ of summons', ['file-text', 'Writ of summons']]] }
+    ]
+  };
+
+  /* the legal analysis of the case: the claims by and against the client, the legal questions, the assessment */
+  var LEGAL = {
+    label: 'The Alice app: the legal analysis of a case, with the claims by and against the client and the assessment of each claim.',
+    matter: 'Dispute over the delayed rail shipments',
+    tabs: [{ id: 'assessment', name: 'Assessment' }, { id: 'claims', name: 'Claims', n: 3 }, { id: 'questions', name: 'Legal questions', n: 5 }],
+    arises: 'Forwarding contract of 14 October 2024',
+    claims: [
+      { id: 'delay', by: true, done: true, title: 'Compensation for the delay damage', from: ADA, to: HL,
+        text: 'ADA claims compensation from Harry Logistics for the damage caused by the late delivery of the motors, which it attributes to a late warning about the Russian controls.',
+        assess: ['The claim has a basis, but its outcome turns on two points that are still open: which terms apply to the booking, and what Harry Logistics knew about the Russian controls before the train left. [[1]] [[2]]',
+          'If the Dutch Forwarding Conditions apply, their limitation of liability reduces what ADA can recover, even if the warning came too late. [[3]]'],
+        findings: [['Duty of care of the freight forwarder', 'A freight forwarder must look after its principal’s interests with the care of a good forwarder. A warning that only reaches the principal after departure leaves it no choice to make. [[4]]'],
+          ['Terms of the booking', 'The order confirmation refers to the quotation of 29 May 2023, which declares the Dutch Forwarding Conditions applicable. ADA regards the order confirmation as the only contractual document. [[5]] [[6]]']] },
+      { id: 'air', by: true, done: false, title: 'Cost of the replacement air freight', from: ADA, to: HL,
+        text: 'ADA claims the cost of the urgent air shipment of other motors that it needed to supply its end customer.',
+        assess: ['This claim follows the claim for the delay damage. It also needs proof that the air shipment was necessary because of the delay, and of what it cost; the invoices are not in the file yet. [[1]]'],
+        findings: [['Causation and damage', 'ADA must show that the air shipment followed from the delay and that its cost was reasonable. [[2]]']] },
+      { id: 'containers', by: false, done: true, title: 'Payment of the extra container costs', from: HL, to: ADA,
+        text: 'Harry Logistics claims the extra costs of the containers from ADA, including the costs of their inspection and return.',
+        assess: ['Harry Logistics relies on its position that ADA chose to accept the risk of shipping by rail. If its warning only came after departure, that position is weak. [[1]] [[2]]'],
+        findings: [['Who bears the transport risk', 'Under the quotation, Harry Logistics accepted no responsibility for train delays. Whether that exclusion also covers costs caused by a late warning is disputed. [[3]]']] }
+    ],
+    groups: ['Applicable legal framework', 'Merits'],
+    questions: [
+      { id: 'law', group: 0, title: 'Which law governs the forwarding contract between ADA and Harry Logistics?',
+        conclusion: 'Dutch law, if the terms of the quotation apply to the booking: the quotation chooses Dutch law, and the order confirmation contains no choice of law of its own. [[1]]',
+        frame: [['Rome I Regulation', 'Sets which law governs a contract between parties in different countries, starting from the law the parties chose.']] },
+      { id: 'terms', group: 0, title: 'Do the Dutch Forwarding Conditions apply to the booking of 14 October 2024?',
+        conclusion: 'Probably, but this is not settled. The order confirmation refers to the earlier quotation, which declares the conditions applicable. ADA regards the order confirmation as the only contractual document. [[1]] [[2]]',
+        text: 'The answer matters for every claim: the conditions limit Harry Logistics’ liability and contain their own rules on delay. [[3]]',
+        frame: [['Dutch Civil Code, Book 6 (standard terms)', 'When standard terms bind the other party, and when they can be challenged.'],
+          ['Dutch Forwarding Conditions (FENEX)', 'The forwarding conditions the quotation refers to, including the limitation of the forwarder’s liability.']] },
+      { id: 'time', group: 1, title: 'Did Harry Logistics warn ADA in time about the risk of Russian controls?',
+        conclusion: 'On the documents so far, no. ADA asked for a check on 25 October 2024, and Harry Logistics answered on 29 October 2024, after the train had left. [[1]] [[2]]',
+        frame: [['Dutch Civil Code, Book 8 (forwarding contract)', 'The obligations of a freight forwarder towards its principal.']] },
+      { id: 'airq', group: 1, title: 'Can ADA recover the cost of the replacement air freight?',
+        conclusion: 'Only if Harry Logistics is liable for the delay, and ADA proves that the air shipment was needed and what it cost. [[1]]',
+        frame: [['Dutch Civil Code, Book 6 (damages)', 'Which damage can be recovered, and when it is caused by the failure.']] },
+      { id: 'costs', group: 1, title: 'Can Harry Logistics charge ADA for the extra container costs?',
+        conclusion: 'That depends on who bears the transport risk under the terms that apply, and on whether ADA could still decide on that risk before departure. [[1]] [[2]]',
+        frame: [['Dutch Forwarding Conditions (FENEX)', 'The costs a forwarder may charge to its principal.']] }
+    ],
+    assessment: [
+      ['Context', ['ADA engaged Harry Logistics for the rail transport of electric motors from China to Belgium. After warnings about Russian controls, the containers were held for inspection. ADA holds Harry Logistics liable for the delay; Harry Logistics claims the extra container costs from ADA. [[1]]']],
+      ['The client’s objective position', ['ADA has a reasonable basis to hold Harry Logistics liable, provided it can show that Harry Logistics’ answer about the Russian controls only came after departure. [[2]]',
+        'Its position is weaker on the amount: the limitation in the forwarding conditions may apply, and the cost of the air freight is not documented yet. [[3]] [[4]]']],
+      ['Contribution of each claim', ['The claim for the delay damage carries the case. The claim for the air freight follows from it and adds to the amount. [[5]]',
+        'Harry Logistics’ claim for the container costs largely stands or falls with the question of when it warned ADA. [[6]]']],
+      ['Decisive legal findings', [], [['Duty of care of the freight forwarder', 'A freight forwarder must look after its principal’s interests with the care of a good forwarder. That includes informing the principal in time about a risk it is asked about. [[7]]'],
+        ['Terms of the booking', 'If the order confirmation replaced the quotation, the limitation of liability in the quotation does not apply. [[8]]']]]
+    ]
+  };
+
+  /* Ask Alice: the question, and the answer the app gave for this case. **x** is bold, [[n]] a citation. */
+  var ASK = {
+    label: 'The Alice app: Ask Alice answers a question about a case, with the source of every point.',
+    q: 'What did Harry Logistics tell ADA about the risk of the Russian controls before the train left, and when?',
+    title: 'Russian Control Risk Warning',
+    answer: ['Before the train left, **ADA says** Harry Logistics’ team in China told its supplier that the Russian warning would not affect these goods. ADA says the supplier raised the issue on **15 October 2024**; the available correspondence establishes this as ADA’s account, not as an independently verified statement from the China team. [[1]] [[2]] [[3]]',
+      'ADA then asked Harry Logistics on **25 October** to check a report of extra Russian controls, noting that its manufacturer’s products were on a watchlist. [[4…7]] Harry Logistics’ written response warning of **extra inspection or possible seizure** was sent on **29 October**, after the train’s reported **00:00 departure**. In that response, Harry Logistics said the measure appeared to have taken effect on 20 October and that the customer had to decide whether to accept the risk of shipping by rail. [[8…12]]'],
+    groups: { '1': [1], '2': [2], '3': [3], '4…7': [4, 5, 6, 7], '8…12': [8, 9, 10, 11, 12] },
+    /* citation number: the document and the passage it points to */
+    cites: { 1: ['eurasia', 'p1'], 2: ['eurasia', 'p0'], 3: ['eurasia', 'p2'], 4: ['russia', 'q1'], 5: ['russia', 'q2'], 6: ['eurasia', 'p3'],
+      7: ['russia', 'q0'], 8: ['russia', 'a1'], 9: ['russia', 'a2'], 10: ['russia', 'a3'], 11: ['eurasia', 'p4'], 12: ['russia', 'a0'] },
+    sources: ['russia', 'eurasia'],
+    /* the documents as the viewer shows them: k is a header line, t text, b bold, s a gap, other keys a passage */
+    docs: {
+      eurasia: { name: 'FW Eurasia rail - ADA shipments in Russia Kazakhstan #G2507118#.msg (2).pdf', lines: [
+        ['t', 'Begin forwarded message:'], ['k', 'From:', 'Sofie Claes (ADA Concept & Support N.V.)'],
+        ['k', 'Subject:', 'RE: Eurasia rail - ADA shipments in Russia / Kazakhstan'], ['k', 'Date:', '28 February 2025 at 14:38 CET'],
+        ['k', 'To:', 'Anouk Visser (Harry Logistics Nederland B.V.)'], ['b', '[External email]'], ['s'],
+        ['t', 'Dear Anouk,'], ['t', 'Thank you for your update about the two containers.'],
+        ['t', 'We have shipped these goods by this rail connection for some time.'],
+        ['p0', 'On 15 October 2024 the Russian authorities reported that certain goods, including the electric motors we buy in China, could be blocked during rail transport to Belgium.'],
+        ['p1', 'Our supplier contacted Harry Logistics in China straight away. Harry Logistics replied that it would have no effect on these goods, although our supplier asked them to take the information seriously.'],
+        ['p2', 'Our supplier received that reply from Harry Logistics’ office in China by WhatsApp (see attachment).'],
+        ['p3', 'On 25 October 2024 we asked your team in the Benelux to check whether the report was correct.'],
+        ['p4', 'You replied on 29 October 2024, when the train had already left at 00:00.'],
+        ['t', 'We had expected you, as professionals, to inform us of the new rules in time.'],
+        ['t', 'In these circumstances we consider Harry Logistics responsible, and we will pass on to Harry Logistics the damage our customers claim from us, including the cost of the air freight.'],
+        ['t', 'We look forward to your reply.'], ['t', 'Kind regards,'], ['b', 'Sofie Claes'], ['t', 'ADA Concept & Support N.V.']] },
+      russia: { name: 'RE Russia decides to stop certain goods.msg (2) (1).pdf', lines: [
+        ['k', 'From:', 'Anouk Visser (Harry Logistics Nederland B.V.)'], ['a0', 'Sent: 29 October 2024 10:57'],
+        ['k', 'To:', 'Sofie Claes (ADA Concept & Support N.V.)'], ['k', 'Subject:', 'RE: Russia decides to stop certain goods'], ['s'],
+        ['t', 'Dear Sofie,'],
+        ['a1', 'After enquiries with our office in China: the measure appears to have taken effect on 20 October.'],
+        ['a2', 'Goods that may have a dual use can be inspected further or seized.'],
+        ['a3', 'It is up to the customer to decide whether to accept the risk of shipping by rail.'],
+        ['t', 'Kind regards,'], ['b', 'Anouk Visser'], ['t', 'Harry Logistics Nederland B.V.'], ['s'],
+        ['k', 'From:', 'Sofie Claes (ADA Concept & Support N.V.)'], ['q0', 'Sent: 25 October 2024 09:14'],
+        ['k', 'Subject:', 'Russia decides to stop certain goods'], ['s'], ['t', 'Dear Anouk,'],
+        ['q1', 'Could you please check whether this report about additional Russian controls on rail shipments is correct?'],
+        ['q2', 'The products of our manufacturer in Ningbo appear on the watchlist.'],
+        ['t', 'Kind regards,'], ['t', 'Sofie Claes']] }
+    }
+  };
+
+  /* Arguments: an argument of the client with its draft and reasoning; the other side has answered it */
+  var ARG = {
+    label: 'The Alice app: an argument for the client, with its draft, its reasoning and the counter-argument of the other side.',
+    title: 'Harry Logistics warned too late',
+    claim: 'Harry Logistics only warned ADA about the Russian controls after the train had left, so ADA could no longer decide whether to accept the risk.',
+    draftTitle: 'Harry Logistics breached its duty to inform ADA and is liable for the damage caused by the delay',
+    draft: ['ADA’s central position is that Harry Logistics did not warn it in time about the risk of the Russian controls. On 25 October 2024 ADA asked Harry Logistics in writing to check whether the reported additional controls were correct, and pointed out that the products of its manufacturer in Ningbo were on the watchlist. [[1]] [[2]]',
+      'Harry Logistics only answered on 29 October 2024, after the train had left. In that answer it wrote that the measure had already taken effect on 20 October and that the customer had to decide whether to accept the risk. [[3]] [[4]] An answer that arrives after departure leaves the principal no decision to take.',
+      'As a professional freight forwarder, Harry Logistics had to assess the risk it was asked about and inform its principal before departure. Its failure to do so makes it liable for the damage caused by the delay, including the cost of the replacement air freight. [[5]]'],
+    sources: 5,
+    reasoningTitle: 'The liability of Harry Logistics for the delay',
+    reasoning: [['A. Principles', ['A freight forwarder must look after its principal’s interests with the care of a good forwarder. That includes informing the principal in time about a risk it knows of or is asked about. [[6]]']],
+      ['B. Application to the case', ['ADA asked Harry Logistics before departure to check the reported controls. Harry Logistics answered after departure, so ADA could no longer accept the risk knowingly or choose another route. [[1]] [[3]]']]],
+    counter: 'ADA accepted the risk of shipping by rail'
+  };
+
+  /* the Document Generator: the documents Alice drafts, and the firm's own templates in folders */
+  var TPL = {
+    label: 'The Alice app: the Document Generator, with the firm’s own templates in folders next to the documents Alice drafts.',
+    alice: [['file-search', 'Legal analysis'], ['trending-up', 'Success chance'], ['mail', 'Notice of default'], ['reply', 'Rebuttal Letter'],
+      ['file-text', 'Writ of summons'], ['gavel', 'Trial brief'], ['handshake', 'Settlement agreement']],
+    folders: [
+      { id: 'demand', name: 'Demand letters', items: ['Notice of default · firm template', 'Notice of default · Van Dam matter, 2024', 'Demand for payment', 'Final demand before proceedings'] },
+      { id: 'pleadings', name: 'Pleadings', items: ['Writ of summons · commercial court', 'Statement of defence', 'Statement of reply'] },
+      { id: 'advice', name: 'Advice', items: ['Advice letter to the client', 'Litigation risk memo', 'Settlement advice'] },
+      { id: 'contracts', name: 'Contracts', items: ['Settlement agreement', 'Engagement letter'] }
     ]
   };
 
   /* ---------- styles ---------- */
   var CSS = [
     ':host{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;contain:content;-webkit-tap-highlight-color:transparent}',
+    ':host([data-alice-mockup=facts]),:host([data-alice-mockup=legal]),:host([data-alice-mockup=map]),:host([data-alice-mockup=ask]),' +
+      ':host([data-alice-mockup=strategy]),:host([data-alice-mockup=argument]),:host([data-alice-mockup=rewrite]),:host([data-alice-mockup=templates]){aspect-ratio:5/4}',
+    ':host([data-alice-app]){aspect-ratio:16/9}',
     '.app{position:absolute;left:0;top:0;transform-origin:0 0;display:grid;grid-template-columns:' + RAIL + 'px ' + MENU + 'px 1fr;grid-template-rows:' + TOP + 'px 1fr;',
     'background:linear-gradient(165deg,#FBFBFD 0%,#F4F5F9 55%,#EEEFF4 100%);color:#09090B;',
     'font:400 14px/1.5 Inter,"Inter Variable",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;',
@@ -397,7 +603,7 @@
     '.tg .on{background:#1E3A8A;color:#fff}',
     '.rwc{position:absolute;left:0;right:0;top:61px;bottom:0;overflow:hidden;padding:24px 32px}',
     '.rwg{display:grid;grid-template-columns:minmax(0,1fr) 416px;gap:16px;align-items:stretch}',
-    '.app.strip .rwc{padding:24px}.app.strip .rwg{grid-template-columns:minmax(0,1fr)}',
+    '.app.strip .rwc,.app.focus:not(.m10) .rwc{padding:24px}.app:not(.m10) .rwg{grid-template-columns:minmax(0,1fr)}',
     '.rwl,.rwo{background:#fff;border:1px solid #D4D4D8;border-radius:12px;padding:16px;min-width:0}',
     '.rwl{font-size:14px;line-height:21px;color:#09090B}',
     '.rwl p{margin:0 0 8px}',
@@ -416,11 +622,6 @@
     '.ofoot{border-top:1px solid #D4D4D8;padding-top:20px;display:flex;justify-content:flex-end}',
     '.ogo{height:40px;padding:0 16px;border-radius:999px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;letter-spacing:-.21px;display:flex;align-items:center;gap:8px}',
     /* Strategize: the strategic paths (the app's page frame, cards, tags, source chips and buttons) */
-    '.st{position:absolute;inset:0;background:#FAFAFA;overflow:hidden}',
-    '.stc{position:absolute;left:0;right:0;top:0;bottom:73px;overflow:hidden;padding:24px 32px}',
-    '.sth{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}',
-    '.stl{font-size:12px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:#1E3A8A;margin-bottom:6px}',
-    '.stt{display:block;font-size:18px;line-height:23px;font-weight:700;letter-spacing:-.18px}',
     '.stg{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:32px;margin-top:24px;align-items:start}',
     '.stp{display:flex;flex-direction:column;gap:12px}',
     '.pc{background:#fff;border:1px solid #E4E4E7;border-radius:12px;padding:16px 20px 14px;transition:border-color .2s,box-shadow .2s}',
@@ -440,9 +641,211 @@
     '.stb{position:absolute;left:0;right:0;bottom:0;height:73px;border-top:1px solid #E4E4E7;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 32px}',
     '.stb div{min-width:0}.stb div span{display:block;font-size:12px;line-height:18px;color:#71717A}.stb b{display:block;font-size:14px;line-height:21px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.stgo{height:36px;padding:0 16px;border-radius:999px;background:#18181B;color:#FAFAFA;font-size:14px;font-weight:500;letter-spacing:-.21px;display:flex;align-items:center;gap:8px;flex:none}',
-    '.app.strip .stc{padding:24px}.app.strip .stg{grid-template-columns:minmax(0,1fr);gap:24px}.app.strip .stb{padding:0 24px}',
+    '.app:not(.m10) .stg{grid-template-columns:minmax(0,1fr);gap:24px}.app:not(.m9) .stb{padding:0 24px}',
     '.fab.up{bottom:89px}',   /* Strategize: the Alice button floats above the bar */
-    '@media (prefers-reduced-motion:reduce){.pane.in{animation:none}.bar,.tab,.node,.pill,.pc{transition:none}}'
+    /* one page of the app, without the rail and the case menu */
+    '.app.focus{grid-template-columns:minmax(0,1fr)}.app.focus .top{grid-column:1}.app.focus .main{grid-column:1;background:#fff}',
+    '.app.narrow .search{width:180px}.app.narrow .top{padding:0 16px}',
+    /* scrolling inside the drawing: only after a click on an element with data-alice-explore */
+    '[hidden]{display:none!important}',
+    '.top{gap:16px}.crumbs{min-width:0;overflow:hidden;white-space:nowrap}.crumbs b{min-width:0;overflow:hidden;text-overflow:ellipsis}.search{flex:none}',
+    '.app.explore .scr,.app.explore .pane,.app.explore .two.wide>.card{overflow-y:auto}.app.explore .tabs{overflow-x:auto}',
+    '.pane::after{content:"";display:block;height:24px}',
+    '.scr,.pane,.two.wide>.card{scrollbar-width:thin;scrollbar-color:#D4D4D8 transparent}.tabs{scrollbar-width:none}',
+    '.scr::-webkit-scrollbar,.pane::-webkit-scrollbar{width:8px}.scr::-webkit-scrollbar-thumb,.pane::-webkit-scrollbar-thumb{background:#D4D4D8;border-radius:4px}.tabs::-webkit-scrollbar{display:none}',
+    /* the panel of an analysis page, scrolled up over the map ("snap"), with a title row ("tall") */
+    '.panel.snap{top:0;border-radius:0;box-shadow:0 -1px 0 #E2E2E5}.panel.snap .phead{border-radius:0}',
+    '.phead.tall{height:104px}',
+    '.panel.mv{transition:top .42s cubic-bezier(.2,0,0,1),box-shadow .42s}',
+    '.grip.k{cursor:pointer}.grip.k::after{content:"";position:absolute;left:-14px;right:-14px;top:-8px;bottom:-8px}',
+    '.pcr{position:absolute;left:24px;right:20px;top:26px;height:32px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:-.18px;color:#71717A;white-space:nowrap}',
+    '.pcr .ic{color:#71717A}.pcr i{font-style:normal;color:#A1A1AA}.pcr b{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;font-weight:500;letter-spacing:-.21px;color:#09090B}',
+    '.pcr b span{overflow:hidden;text-overflow:ellipsis}.pcr .sp{flex:1}',
+    '.phead.tall .pright{position:static;margin-left:8px}',
+    '.pc1{display:flex;align-items:center;gap:6px}.pc1 em{font-style:normal}.app.narrow .pc1 em{display:none}',
+    '.phead.ng{height:90px}.phead.ng .pcr{top:10px}.phead.tall+.pbody{top:104px}.phead.ng+.pbody{top:90px}',
+    '.app.narrow .sel{width:auto}.app.narrow .sel b,.app.narrow .sel>span{display:none}',
+    '.app:not(.m10) .phead:not(.tall) .tabs{right:344px;overflow:hidden}.app.narrow .phead:not(.tall) .tabs{right:120px}',
+    '.app.narrow .pane{padding:16px 20px 0}',
+    '.app.narrow .two{grid-template-columns:minmax(0,1fr)}.app.narrow .two>.card:first-child{display:none}',
+    '.tb.r{margin-bottom:32px}.tb.r .find{height:40px;border-radius:12px}.tb.r .sq{width:36px;height:36px;border-radius:999px}',
+    '.app.narrow .tb .find{width:auto;flex:1;min-width:0}.app.narrow .tb .sp{display:none}',
+    /* the legal analysis: a list of claims or legal questions, and the one chosen */
+    '.lgg{display:grid;grid-template-columns:288px minmax(0,1fr);gap:32px;align-items:start}',
+    '.app.narrow .lgg{grid-template-columns:minmax(0,1fr)}.app.narrow .lgg>.nv{display:none}',
+    '.nv{background:#FAFAFA;border:1px solid #D4D4D8;border-radius:12px;overflow:hidden;padding-bottom:4px}',
+    '.nvh{height:48px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;font-size:14px;font-weight:500;letter-spacing:-.21px}.nvh b{flex:1;font-weight:500}.nvh .ic{color:#71717A;margin-right:6px}',
+    '.nvg{padding:0 4px 12px}.nvg+.nvg{border-top:1px solid #D4D4D8;padding-top:4px}',
+    '.nvgh{display:flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 8px;margin-bottom:8px;font-size:12px;font-weight:500;letter-spacing:-.18px;text-transform:uppercase;color:#71717A}',
+    '.nvgh em{font-style:normal;font-weight:400}.nvgh .sp{flex:1}',
+    '.nvi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;margin-bottom:4px;transition:background .15s}',
+    '.nvi.on{background:#E0E3ED}.nvi.k:hover{background:#F0F0F2}.nvi.on.k:hover{background:#E0E3ED}',
+    '.nvi .dot{flex:none}.nvi div{min-width:0;flex:1;line-height:18px;font-size:12px;letter-spacing:-.18px}',
+    '.nvi b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;color:#09090B}',
+    '.nvi span{display:block;color:#71717A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.lgd{min-width:0}',
+    '.lgh{display:flex;align-items:flex-start;gap:16px}',
+    '.lgi{width:40px;height:40px;border-radius:50%;border:1px solid #E4E4E7;background:#fff;display:flex;align-items:center;justify-content:center;color:#18181B;flex:none}',
+    '.lgt{flex:1;min-width:0}',
+    '.lgt h4{margin:0;font-size:24px;line-height:28.8px;font-weight:700;letter-spacing:-.36px;color:#09090B}',
+    '.lgt p{margin:6px 0 0;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#71717A}',
+    '.del{height:32px;flex:none;border:1px solid #D4D4D8;border-radius:999px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;font-weight:500;letter-spacing:-.18px}',
+    '.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 24px;margin:4px 0 0;font-size:14px;line-height:21px;letter-spacing:-.21px}',
+    '.dl dt{color:#71717A}.dl dd{margin:0;color:#09090B}',
+    '.lgp{margin:24px 0 12px;font-size:14px;line-height:21px;letter-spacing:-.21px}',
+    '.abox{background:#F2F5FA;border:1px solid #B2BDD8;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:21px;letter-spacing:-.21px}',
+    '.abl{font-size:12px;line-height:18px;font-weight:500;letter-spacing:-.18px;text-transform:uppercase;color:#1E3A8A}',
+    '.abox h5{margin:0;font-size:16px;line-height:24px;font-weight:500;letter-spacing:-.24px}.abox h6{margin:0;font-size:14px;line-height:21px;font-weight:500}',
+    '.abox p{margin:0}.abox .grp{display:flex;flex-direction:column;gap:8px}',
+    '.qsub{margin:6px 0 0;font-size:14px;line-height:21px;color:#71717A}',
+    '.lgq{margin:20px 0 0}.lgq .abox{gap:12px}',
+    '.qhr{height:1px;background:#D4D4D8;margin:24px 0}',
+    '.qfh{margin:0 0 12px;font-size:18px;line-height:23.4px;font-weight:700;letter-spacing:-.18px}',
+    '.qf{margin-bottom:16px;font-size:14px;line-height:21px;letter-spacing:-.21px}',
+    '.qf a{display:block;color:#1D4ED8;font-weight:500;text-decoration:none}.qf p{margin:2px 0 4px}',
+    '.qf em{display:flex;align-items:center;gap:4px;font-style:normal;font-size:12px;color:#71717A}',
+    '.pane .abox.full{margin-bottom:24px}',
+    /* Ask Alice: the conversation in the app's narrow layout (the list of conversations folded into the header) */
+    '.chat{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}',
+    '.askd{position:absolute;inset:0;display:flex;background:#fff}.askd .chat{position:relative;inset:auto;flex:1;min-width:0}.askd .chh{display:none}',
+    '.app.strip .askd .cvl{display:none}.app.strip .askd .chh{display:flex}',
+    '.cvl{width:288px;flex:none;border-right:1px solid #E4E4E7;padding:12px 8px 0;display:flex;flex-direction:column;gap:2px;overflow:hidden}',
+    '.cvh{height:24px;display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:18px;color:#71717A}.cvh b{font-size:14px;font-weight:500;color:#09090B}',
+    '.cvn{height:34px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;font-size:12px;font-weight:500;letter-spacing:-.18px}',
+    '.cvt{display:flex;margin:4px -8px 0;padding:0 8px;border-bottom:1px solid #E4E4E7}',
+    '.cvt span{flex:1;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#71717A;border-bottom:2px solid transparent;margin-bottom:-1px}',
+    '.cvt .on{color:#09090B;border-bottom-color:#1E3A8A}',
+    '.cvg{padding:14px 8px 6px;font-size:12px;line-height:18px;color:#71717A}',
+    '.cvi{height:34px;flex:none;display:flex;align-items:center;padding:0 4px 0 8px;border-radius:8px;font-size:12px;letter-spacing:-.18px;color:#09090B}',
+    '.cvi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvi.on{background:#F4F4F5}',
+    '.chh{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 24px;border-bottom:1px solid #D4D4D8}',
+    '.chh .tt{flex:1;min-width:0;padding:0 4px;font-size:14px;line-height:21px;font-weight:500;letter-spacing:-.21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.chh .ic:last-child{color:#71717A}',
+    '.msgs{position:relative;flex:1;min-height:0;overflow:hidden;padding:8px 8px 24px;display:flex;flex-direction:column;gap:24px}',
+    '.emp{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:16px;line-height:24px;font-weight:500;color:#09090B;transition:opacity .25s}',
+    '.emp .lg{width:40px;height:30px;color:#09090B}.emp .lg svg{width:100%;height:100%}',
+    '.uq{align-self:flex-end;max-width:85%;display:flex;flex-direction:column;align-items:flex-end;gap:4px}',
+    '.ub{background:rgba(59,91,169,.9);color:#FAFAFA;border-radius:16px;padding:10px 16px;font-size:14px;line-height:21px;letter-spacing:-.21px}',
+    '.uacts{display:flex}.uacts span,.aacts span{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#71717A}',
+    '.aw{display:flex;flex-direction:column;gap:4px}',
+    '.ans{border:1px solid #D4D4D8;border-radius:16px;padding:12px 16px;background:#fff;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#09090B}',
+    '.ans p{margin:0 0 8px}.ans strong{font-weight:600}',
+    '.ans .cite{cursor:pointer;margin-left:3px}.ans .cite:hover{text-decoration:underline}',
+    '.asrc{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:4px;font-size:12px;line-height:18px;color:#71717A;min-height:28px}',
+    '.sch{height:24px;max-width:220px;border:1px solid #D4D4D8;border-radius:999px;background:#fff;padding:0 8px;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#09090B;cursor:pointer}',
+    '.sch span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sch .ic,.cpt .ic{color:#EF4444}.sch:hover{border-color:#A1A1AA}',
+    '.thk{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:12px;line-height:18px;color:#71717A}',
+    '.thk .ic{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}',
+    '.w.h,.ld .cite,.ld .sch{display:none}.w{animation:fadein .3s ease}.ans .cite,.ans .sch{animation:fadein .5s ease}@keyframes fadein{from{opacity:0}to{opacity:1}}',
+    '.uq.in,.aw.in{animation:pin .3s cubic-bezier(.2,0,0,1)}',
+    '.cmp{flex:none;padding:0 80px 8px 8px}',
+    '.cbx{border:1px solid #D4D4D8;border-radius:16px;padding:8px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:8px}',
+    '.cta{min-height:33px;padding:6px 8px;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#09090B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cta.ph{color:#71717A}',
+    '.cta.tp::after{content:"";display:inline-block;width:1px;height:16px;margin-left:1px;vertical-align:-3px;background:#09090B}',
+    '.crow{display:flex;align-items:center;gap:6px}',
+    '.cc{height:32px;border:1px solid #D4D4D8;border-radius:999px;background:#fff;padding:0 16px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;letter-spacing:-.21px;white-space:nowrap}',
+    '.cc i{min-width:20px;height:20px;border-radius:10px;background:#71717A;color:#fff;font-style:normal;font-size:12px;line-height:20px;text-align:center;padding:0 6px}',
+    '.app.narrow .cc span{display:none}.app.narrow .cmp{padding-right:64px}',
+    '.snd{margin-left:auto;width:36px;height:36px;border-radius:50%;background:#18181B;color:#FAFAFA;display:flex;align-items:center;justify-content:center;opacity:.5;transition:opacity .2s}.snd.on{opacity:1}',
+    /* a citation's passages, and the document viewer */
+    '.cpop{position:absolute;z-index:6;width:288px;max-height:320px;overflow:hidden;background:#fff;border:1px solid #D4D4D8;border-radius:12px;padding:8px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);display:flex;flex-direction:column;gap:2px}',
+    '.cpop[hidden]{display:none}.app.explore .cpop{overflow-y:auto}',
+    '.cpi{display:flex;gap:10px;padding:8px;border-radius:8px;cursor:pointer;flex:none}.cpi:hover{background:#F8F8F9}',
+    '.cpn{margin-top:2px;height:20px;min-width:24px;border-radius:6px;background:#F4F4F5;color:#71717A;font-size:12px;line-height:20px;text-align:center;padding:0 4px;flex:none}',
+    '.cpc{display:flex;flex-direction:column;gap:4px;min-width:0}',
+    '.cpt{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;font-weight:500;color:#09090B;white-space:nowrap;overflow:hidden}',
+    '.cpt span{overflow:hidden;text-overflow:ellipsis}.cpx{font-size:12px;line-height:16.5px;color:#71717A;overflow-wrap:anywhere}',
+    '.dvo{position:absolute;inset:0;z-index:7;background:rgba(9,9,11,.2);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}',
+    '.dv{position:absolute;top:0;right:0;bottom:0;z-index:8;width:720px;max-width:calc(100% - 40px);background:#fff;border-left:1px solid #D4D4D8;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform .3s cubic-bezier(.2,0,0,1),visibility .3s}',
+    '.dvw.on .dvo{opacity:1;visibility:visible}.dvw.on .dv{transform:none;visibility:visible}',
+    '.dvh{height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #D4D4D8}',
+    '.dvh b{flex:1;min-width:0;padding:0 4px;font-size:18px;line-height:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.dvh span{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:#09090B;flex:none}.dvh span.k:hover{background:#F4F4F5}',
+    '.dvb{position:relative;flex:1;min-height:0;overflow:hidden;background:#F4F4F5}',
+    '.pg{width:596px;max-width:calc(100% - 24px);min-height:844px;margin:8px auto 72px;background:#fff;border:1px solid #D4D4D8;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:56px 52px;font:9.5px/13px Arial,Helvetica,sans-serif;color:#111;user-select:text;-webkit-user-select:text}',
+    '.pg p{margin:0}.pg .gap{height:10px}.pg b{font-weight:700}',
+    '.pg mark{background:transparent;color:inherit;transition:background .3s,color .3s}.pg mark.on{background:#FBD89D;color:#67450B}',
+    '.dvz{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:42px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.03);display:flex;align-items:center;gap:6px;color:#18181B;z-index:2}',
+    '.dvz span{width:52px;text-align:center;font-size:12px;color:#71717A}',
+    /* the Strategy page: the same panel as the analysis pages, with three tabs */
+    '.pane .stg{margin-top:0}',
+    '.pane.paths{padding-bottom:97px}',
+    '.stb[hidden]{display:none}',
+    '.aci.opp{background:#FDECEC;color:#EF4444}',
+    '.trow .gi2{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:-2px}',
+    '.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.app.narrow .tracks{grid-template-columns:minmax(0,1fr)}',
+    '.trk{background:#fff;border:1px solid #D4D4D8;border-radius:12px;overflow:hidden}',
+    '.trkh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #E4E4E7}',
+    '.trkh b{flex:1;min-width:0;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.tst{display:grid;grid-template-columns:52px 16px minmax(0,1fr);padding:12px 16px;border-bottom:1px solid #F1F1F3}.tst:last-child{border-bottom:0}',
+    '.tst time{font-size:12px;line-height:20px;color:#71717A}.tst .dot{margin-top:6px}',
+    '.tst p{margin:0;font-size:14px;line-height:20px}.tst .chip{margin-top:8px;gap:6px}.tst .chip .ic{color:#2F7C86}',
+    '.tl{margin-bottom:20px;padding-bottom:10px}',
+    '.tlr{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;height:30px}.tlr>span{font-size:12px;color:#52525B}',
+    '.tlr>div{position:relative;height:100%;border-left:1px solid #DCDCE0}',
+    '.tlr b{position:absolute;top:8px;height:14px;border-radius:7px}',
+    '.tlr i{position:absolute;top:11px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(9,9,11,.18)}',
+    '.tla{height:24px}.tla>div{display:flex;border-left:0}.tla>div span{flex:1;text-align:center;font-size:12px;line-height:24px;color:#71717A;white-space:nowrap}',
+    '.app.narrow .tlr{grid-template-columns:80px minmax(0,1fr)}',
+    /* an argument: the page with its cards (Argument, Draft, Reasoning) and, next to or under them, Sources and Related */
+    '.ap{position:absolute;inset:0;background:#FCFCFC;display:flex;flex-direction:column}',
+    '.aph{height:61px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;background:#fff;border-bottom:1px solid #D4D4D8}',
+    '.aph h1{flex:1;min-width:0;margin:0;font-size:24px;line-height:28.8px;font-weight:500;letter-spacing:-.36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.own{height:28px;flex:none;padding:0 12px;border-radius:999px;background:#E8F6ED;border:1px solid #B9E3C9;color:#16A34A;font-size:12px;line-height:26px;font-weight:500;letter-spacing:-.18px}',
+    '.apc{position:relative;flex:1;min-height:0;overflow:hidden;padding:24px}.app.m9 .apc{padding:24px 32px}',
+    '.apg{display:flex;flex-direction:column;gap:20px}.app.m9 .apg{flex-direction:row;align-items:flex-start}',
+    '.apm{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px}',
+    '.apa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.app.m9 .apa{width:320px;flex:none;display:flex;flex-direction:column;align-items:stretch}',
+    '.app.narrow .apa{grid-template-columns:minmax(0,1fr)}',
+    '.acd{background:#fff;border:1px solid #D4D4D8;border-radius:12px;overflow:hidden}',
+    '.ahd{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px}',
+    '.ahd h3{flex:1;min-width:0;margin:0;font-size:18px;line-height:23.4px;font-weight:700;letter-spacing:-.18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.ahd .ib{width:28px;height:28px;color:#09090B;border-radius:999px}.ahd .k:hover{background:#F4F4F5}',
+    '.ahd .ib.tw .ic{transition:transform .2s}.acd.shut .ahd .ib.tw .ic{transform:rotate(-90deg)}',
+    '.aq{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}',
+    '.aq.g{background:#E8F6ED;color:#16A34A}.aq.b{background:#E8EBF3;color:#1E3A8A}.aq.a{background:#FEF5E7;color:#F59E0B}.aq.m{background:#F4F4F5;color:#71717A}',
+    '.acb{border-top:1px solid #D4D4D8;padding:16px 20px;font-size:14px;line-height:21px;letter-spacing:-.21px;color:#09090B}',
+    '.acd.shut .acb{display:none}',
+    '.acb p{margin:0 0 10px}.acb p:last-child{margin-bottom:0}.acb .ttl{font-weight:500}.acb h4{margin:14px 0 6px;font-size:14px;line-height:21px;font-weight:500}',
+    '.acb h4.big{margin-top:0;font-size:16px;line-height:24px}',
+    '.acb .srcs{margin-top:12px}',
+    '.rt{display:flex;flex-direction:column;gap:8px}',
+    '.rr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:12px;line-height:18px;letter-spacing:-.18px}',
+    '.rr.on{background:#F4F4F5;font-weight:500}.rr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.rk{display:flex;align-items:stretch}.rk>s{position:relative;width:16px;flex:none}',
+    '.rk>s::before{content:"";position:absolute;left:8px;top:0;height:50%;width:1px;background:#D4D4D8}.rk>s::after{content:"";position:absolute;left:8px;top:50%;width:8px;height:1px;background:#D4D4D8}',
+    '.rk .rr{flex:1;min-width:0}',
+    '.rlg{display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid #D4D4D8;padding-top:8px;font-size:12px;line-height:18px;color:#71717A}',
+    '.rlg span{display:flex;align-items:center;gap:6px}.rlg .dot{width:8px;height:8px}',
+    '.ok{color:#16A34A}.no{color:#EF4444}',
+    /* the Document Generator */
+    '.dg{position:absolute;inset:0;display:flex;flex-direction:column;padding:24px 32px 18px;background:#fff}.app:not(.m9) .dg{padding:24px 24px 18px}',
+    '.dg h2{margin:0;font-size:18px;line-height:23.4px;font-weight:700;letter-spacing:-.18px}.dg>p{margin:4px 0 0;font-size:12px;line-height:18px;color:#71717A}',
+    '.dgt{display:flex;align-items:center;gap:12px;margin-top:16px}',
+    '.dgs{width:320px;height:39px;border:1px solid #D4D4D8;border-radius:12px;background:rgba(255,255,255,.5);display:flex;align-items:center;gap:8px;padding:0 12px;color:#71717A;font-size:14px;letter-spacing:-.21px;min-width:0}',
+    '.dgs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.seg{margin-left:auto;display:flex;gap:4px;padding:4px;border:1px solid #D4D4D8;border-radius:999px;background:#FAFAFA;flex:none}',
+    '.seg span{height:28px;padding:0 10px;border-radius:999px;font-size:12px;line-height:28px;font-weight:500;letter-spacing:-.18px;color:#71717A;white-space:nowrap}',
+    '.seg em{font-style:normal;margin-left:6px}.seg .on{background:#1E3A8A;color:#fff}',
+    '.dgb{flex:1;min-height:0;display:flex;gap:12px;margin-top:16px}',
+    '.bw{width:320px;flex:none;background:#FAFAFA;border:1px solid #D4D4D8;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}',
+    '.app.narrow .bw{display:none}.app.narrow .dgs{width:auto;flex:1}',
+    '.bwg{margin:0 6px 6px;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px}.bwg.t{background:#F0F4F4}.bwg.a{background:#FAF5EE}',
+    '.bwl{display:flex;align-items:center;gap:8px;height:24px;padding:0 8px;font-size:12px;letter-spacing:-.18px;color:#71717A}.bwl .dot{width:6px;height:6px}',
+    '.bwr{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px;border-radius:6px;font-size:12px;letter-spacing:-.18px;color:#09090B;transition:background .15s}',
+    '.bwr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bwr em{font-style:normal;color:#71717A}',
+    '.bwr.on{background:rgba(9,9,11,.05)}.bwr.k:hover{background:rgba(9,9,11,.04)}.bwr .chk{display:none;color:#1E3A8A}.bwr.on .chk{display:block}',
+    '.bwr .t{color:#2F7C86}.bwr .a{color:#F59E0B}',
+    '.dgr{flex:1;min-width:0;background:#fff;border:1px solid #D4D4D8;border-radius:12px;padding:8px;display:flex;flex-direction:column;overflow:hidden}',
+    '.dgh{padding:4px 8px 8px}.dgh b{display:block;font-size:14px;line-height:21px;font-weight:500;letter-spacing:-.21px}.dgh span{font-size:12px;line-height:18px;color:#71717A}',
+    '.dgl{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px}',
+    '.dgi{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px;border-radius:6px;font-size:12px;letter-spacing:-.18px;flex:none}',
+    '.dgi:hover{background:#F8F8F9}.dgi span{flex:1;min-width:0}.dgi em{font-style:normal;font-size:11px;letter-spacing:.02em;color:#A1A1AA}',
+    '.dgi .dq{flex:none}.dq{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}.dq.t{background:#EAF2F3;color:#2F7C86}.dq.a{background:#FEF5E7;color:#F59E0B}',
+    '.dgf{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;line-height:18px;color:#71717A}',
+    '.dgf b{display:flex;align-items:center;gap:6px;font-weight:500;color:#09090B}',
+    '.dgl.in{animation:pin .28s cubic-bezier(.2,0,0,1)}',
+    '@media (prefers-reduced-motion:reduce){.pane.in,.dgl.in,.uq.in,.aw.in,.w,.ans .cite,.ans .sch,.thk .ic{animation:none}.bar,.tab,.node,.pill,.pc,.dv,.dvo,.emp,.pg mark,.nvi,.bwr{transition:none}}'
   ].join('');
 
   /* ---------- markup ---------- */
@@ -465,9 +868,9 @@
     }
     return '<div class="menu"><div class="mtop">' + ic('panel-left-close', 16) + '</div>' +
       '<div class="case"><div class="h">H</div><div class="t"><b>Harry Logistics</b><span>Pre-proceedings</span></div>' + ic('chevrons-up-down', 16) + '</div>' +
-      mi('info', 'Information') + mi('file-text', 'Documents', '<span class="n">6</span>') + mi('message-square', 'Ask alice') +
+      mi('info', 'Information') + mi('file-text', 'Documents', '<span class="n">6</span>') + mi('message-square', 'Ask alice', '', active === 'ask') +
       mi('chart-network', 'Analysis') + '<div class="mg">Intelligence</div>' + mi('radar', 'Factual analysis', '', active === 'factual') +
-      mi('book-open-check', 'Legal analysis') + '<div class="mg">Work</div>' +
+      mi('book-open-check', 'Legal analysis', '', active === 'legal') + mi('route', 'Strategy', '', active === 'strategy') + '<div class="mg">Work</div>' +
       mi('gallery-horizontal-end', 'Arguments', '', active === 'args') + mi('file-plus-corner', 'Document Generator', '', active === 'docgen') + '</div>';
   }
 
@@ -518,7 +921,7 @@
   }
   function overviewHTML() {
     var s = CASE.summary;
-    return '<div class="pane ov on" data-pane="overview"><div>' +
+    return '<div class="pane ov" data-pane="overview"><div>' +
       '<div class="sum"><div class="lab">What this case is about</div>' + s.paras.map(function (p) {
         return '<p>' + esc(p[0]) + '<span class="cite">[' + p[1] + ']</span></p>';
       }).join('') + '<div class="cols3">' + s.cols.map(function (c) {
@@ -654,19 +1057,12 @@
       '<div class="two" style="margin-top:0">' + filters(CASE.openFilters, head) + '<div><div class="mh">High importance<em>17</em></div>' +
       topicRows(CASE.open, 'file-question-mark', COL.uncertain) + '</div></div></div>';
   }
-  function panelHTML() {
-    return '<div class="panel"><div class="phead"><div class="grip"></div><div class="tabs">' + CASE.tabs.map(function (t, i) {
-      return '<div class="tab k' + (i ? '' : ' on') + '" data-tab="' + t.id + '">' + t.name + (t.n ? '<small>' + t.n + '</small>' : '') + '</div>';
-    }).join('') + '<i class="bar"></i></div><div class="pright"><div class="sel">' + ic('crosshair', 15) + 'Show<b>Everyone</b>' + ic('chevron-down', 15) + '</div>' +
-      '<span class="ib">' + ic('chevrons-up', 16) + '</span><span class="ib">' + ic('ellipsis', 16) + '</span></div></div>' +
-      '<div class="pbody">' + overviewHTML() + factsHTML() + actorsHTML() + relationsHTML() + procedureHTML() + positionsHTML() + openHTML() + '</div></div>';
-  }
   /* the case menu as the app shows it below 1024 pixels: icons only */
   function stripHTML(active) {
     function si(icon, on) { return '<div class="si' + (on ? ' on' : '') + '">' + ic(icon, 16) + '</div>'; }
     return '<div class="smenu"><div class="sx">' + ic('panel-left-open', 16) + '</div><div class="sh">H</div>' +
-      si('info') + si('file-text') + si('message-square') + si('chart-network') + '<i class="ss"></i>' +
-      si('radar', active === 'factual') + si('book-open-check') + '<i class="ss"></i>' + si('gallery-horizontal-end', active === 'args') + si('file-plus-corner', active === 'docgen') + '</div>';
+      si('info') + si('file-text') + si('message-square', active === 'ask') + si('chart-network') + '<i class="ss"></i>' +
+      si('radar', active === 'factual') + si('book-open-check', active === 'legal') + si('route', active === 'strategy') + '<i class="ss"></i>' + si('gallery-horizontal-end', active === 'args') + si('file-plus-corner', active === 'docgen') + '</div>';
   }
   /* the Rewrite screen of a drafted letter, as the Document Generator shows it: the letter with its source
      links on the left, the options it was written with on the right */
@@ -680,7 +1076,7 @@
     }
     return '<div class="rw"><div class="rwh"><span class="bk">' + ic('arrow-left', 16) + '</span><b class="rwt">' + LETTER.type + '</b>' +
       '<div class="tg"><span class="on">Rewrite</span><span>Edit</span></div></div>' +
-      '<div class="rwc"><div class="rwg"><div class="rwl">' +
+      '<div class="rwc scr"><div class="rwg"><div class="rwl">' +
       LETTER.head.map(function (x) { return p(x); }).join('') + LETTER.body.map(function (x) { return p(x); }).join('') +
       LETTER.end.map(function (x, i) { return p(x, i === 0); }).join('') +
       '<div class="srcs">Sources:<span class="chip">' + LETTER.sources + ' sources' + ic('chevron-down', 13) + '</span></div></div>' +
@@ -691,94 +1087,385 @@
       row('library', 'Internal library') + row('landmark', 'External library') + '</div>' +
       '<div class="ofoot"><span class="ogo">' + ic('wand-sparkles', 16) + 'Rewrite</span></div></div></div></div></div></div>';
   }
-  /* the strategic paths: path cards on the left, the arguments behind the chosen path on the right, and the
-     chosen direction with its next step in a bar at the bottom */
-  function pathNo(i) { return 'Path 0' + (i + 1); }
-  function argsHTML(i) {
-    var args = STRAT.paths[i].args;
-    return '<div class="sah"><span>Arguments in this direction</span><span class="cnt">' + args.length + '</span></div>' + args.map(function (a) {
-      return '<div class="ac"><span class="aci">' + ic('messages-square', 15) + '</span><p>' + esc(a[0]) +
-        '<span class="chip">' + ic('file-text', 13, 'pdf') + esc(DOCS[a[1]]) + '</span></p></div>';
+  function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
+  function plain(s) { return String(s).replace(/\s*\[\[[^\]]+\]\]/g, '').replace(/\*\*/g, ''); }
+
+  /* the panel of an analysis page: the grip, an optional title row, the tabs and their panes. Over the map it can be
+     pulled up ("snap"), as the app does when you scroll in it: the map is then hidden. */
+  function panelHTML(o) {
+    var tall = !!o.crumb;
+    return '<div class="panel' + (o.snap ? ' snap' : '') + '"><div class="phead' + (tall ? ' tall' : '') + (o.grip === false ? ' ng' : '') + '">' +
+      (o.grip === false ? '' : '<div class="grip" data-snap></div>') +
+      (tall ? '<div class="pcr">' + o.crumb + '<span class="sp"></span>' + o.right + '</div>' : '') +
+      '<div class="tabs">' + o.tabs.map(function (t) {
+        return '<div class="tab k" data-tab="' + t.id + '">' + t.name + (t.n ? '<small>' + t.n + '</small>' : '') + '</div>';
+      }).join('') + '<i class="bar"></i></div>' + (tall ? '' : o.right) + '</div>' +
+      '<div class="pbody">' + o.panes + (o.extra || '') + '</div></div>';
+  }
+  function factualPanel(snap) {
+    return panelHTML({ snap: snap, tabs: CASE.tabs,
+      panes: overviewHTML() + factsHTML() + actorsHTML() + relationsHTML() + procedureHTML() + positionsHTML() + openHTML(),
+      right: '<div class="pright"><div class="sel">' + ic('crosshair', 15) + '<span>Show</span><b>Everyone</b>' + ic('chevron-down', 15) + '</div>' +
+        '<span class="ib" data-snap>' + ic(snap ? 'waypoints' : 'chevrons-up', 16) + '</span><span class="ib">' + ic('ellipsis', 16) + '</span></div>' });
+  }
+
+  /* ---- the legal analysis ---- */
+  function ltoolbar(placeholder) {
+    return '<div class="tb r"><div class="find">' + ic('search', 16) + placeholder + '</div><div class="sq">' + ic('list-filter', 16) + '</div>' +
+      '<div class="sp"></div><div class="sq">' + ic('copy', 15) + '</div></div>';
+  }
+  function navGroup(label, rows) {
+    return '<div class="nvg"><div class="nvgh">' + label + '<em>' + rows.length + '</em><span class="sp"></span><span class="ib">' + ic('chevron-up', 14) + '</span></div>' + rows.join('') + '</div>';
+  }
+  function claimRows(sel) {
+    function rows(by) {
+      return LEGAL.claims.filter(function (c) { return c.by === by; }).map(function (c) {
+        return '<div class="nvi k' + (c.id === sel ? ' on' : '') + '" data-claim="' + c.id + '"><i class="dot" style="background:' + (c.done ? COL.agreed : '#C3C3C7') + '"></i>' +
+          '<div><b>' + esc(c.title) + '</b><span>' + esc(c.from) + ' → ' + esc(c.to) + '</span></div></div>';
+      });
+    }
+    return navGroup('By the client', rows(true)) + navGroup('Against the client', rows(false));
+  }
+  function claimDetail(id) {
+    var c = find(LEGAL.claims, id);
+    return '<div class="lgh"><span class="lgi">' + ic('scale', 20) + '</span><div class="lgt"><h4>' + esc(c.title) + '</h4><p>' + esc(c.from) + ' → ' + esc(c.to) + '</p>' +
+      '<dl class="dl"><dt>Arises in</dt><dd>' + esc(LEGAL.arises) + '</dd><dt>Type</dt><dd>Asserted</dd></dl></div>' +
+      '<span class="del">' + ic('trash-2', 14) + 'Delete</span></div>' +
+      '<p class="lgp">' + esc(c.text) + '</p>' +
+      '<div class="abox"><div class="abl">Claim assessment</div><div class="grp"><h5>Assessment</h5>' +
+      c.assess.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="grp"><h5>Relevant legal findings</h5>' + c.findings.map(function (f) { return '<h6>' + esc(f[0]) + '</h6><p>' + rich(f[1]) + '</p>'; }).join('') + '</div></div>';
+  }
+  function questionRows(sel) {
+    return LEGAL.groups.map(function (g, gi) {
+      return navGroup(g, LEGAL.questions.filter(function (q) { return q.group === gi; }).map(function (q) {
+        return '<div class="nvi k' + (q.id === sel ? ' on' : '') + '" data-q="' + q.id + '"><i class="dot" style="background:' + COL.agreed + '"></i>' +
+          '<div><b>' + esc(q.title) + '</b><span>' + esc(plain(q.conclusion)) + '</span></div></div>';
+      }));
     }).join('');
   }
-  function strategyHTML() {
-    var risk = { medium: COL.uncertain, low: COL.client };
-    return '<div class="st"><div class="stc"><div class="sth"><div><div class="stl">' + esc(STRAT.kicker) + '</div><b class="stt">' + esc(STRAT.title) + '</b></div>' +
-      '<div class="tg"><span>Objective view</span><span class="on">Client perspective</span></div></div>' +
-      '<div class="stg"><div class="stp">' + STRAT.paths.map(function (p, i) {
-        var n = p.args.length;
-        return '<div class="pc k' + (i ? '' : ' on') + '" data-path="' + i + '"><div class="pch"><span class="pcn">' + pathNo(i) + '</span><b>' + esc(p.title) + '</b>' +
-          '<span class="pct">' + p.tag + '</span></div><p>' + esc(p.text) + '</p><div class="pcm"><span><i class="dot" style="background:' + risk[p.risk] + '"></i>Risk: ' + p.risk +
-          '</span><span>' + n + (n === 1 ? ' argument' : ' arguments') + '</span></div></div>';
-      }).join('') + '</div><div data-args>' + argsHTML(0) + '</div></div></div>' +
-      '<div class="stb"><div><span>Chosen direction</span><b data-chosen>' + pathNo(0) + ' · ' + esc(STRAT.paths[0].title) + '</b></div>' +
-      '<span class="stgo">' + ic('wand-sparkles', 16) + 'Draft the arguments</span></div></div>';
+  function questionDetail(id) {
+    var q = find(LEGAL.questions, id);
+    return '<div class="lgh"><span class="lgi">' + ic('circle-question-mark', 20) + '</span><div class="lgt"><h4>' + esc(q.title) + '</h4>' +
+      '<p class="qsub">The whole matter · ' + LEGAL.groups[q.group] + '</p></div><span class="del">' + ic('trash-2', 14) + 'Delete</span></div>' +
+      '<div class="lgq"><div class="abox"><div class="abl">Conclusion</div><p>' + rich(q.conclusion) + '</p></div></div>' +
+      (q.text ? '<p class="lgp" style="margin-bottom:0">' + rich(q.text) + '</p>' : '') + '<div class="qhr"></div>' +
+      '<div class="qfh">Legal framework</div>' + q.frame.map(function (f) {
+        return '<div class="qf"><a>' + esc(f[0]) + '</a><p>' + esc(f[1]) + '</p><em>' + ic('chevron-right', 12) + 'Why it matters</em></div>';
+      }).join('');
   }
-  function appHTML(view) {
-    var exec = view === 'execute', strat = view === 'strategize', active = exec ? 'docgen' : strat ? 'args' : 'factual';
-    return '<div class="app">' + railHTML() +
-      topHTML(exec ? ['Cases', 'Harry Logistics', 'Document Generator', LETTER.name] : strat ? ['Cases', 'Harry Logistics', 'Arguments'] : ['Cases', 'Harry Logistics', 'Factual analysis']) +
-      menuHTML(active) + stripHTML(active) + '<div class="main">' +
-      (exec ? rewriteHTML() : strat ? strategyHTML() : canvasHTML() + panelHTML()) + '<div class="fab' + (strat ? ' up' : '') + '">' + logo('f') + '</div></div></div>';
+  function assessmentHTML() {
+    return '<div class="abox full"><div class="abl">Assessment of this matter</div>' + LEGAL.assessment.map(function (s) {
+      return '<div class="grp"><h5>' + esc(s[0]) + '</h5>' + s[1].map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') +
+        (s[2] ? s[2].map(function (f) { return '<h6>' + esc(f[0]) + '</h6><p>' + rich(f[1]) + '</p>'; }).join('') : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function legalHTML() {
+    return panelHTML({ snap: true, tabs: LEGAL.tabs,
+      crumb: '<span class="pc1">' + ic('layout-grid', 14) + '<em>Case assessment</em></span><i>/</i><b>' + ic('scale', 15) + '<span>' + esc(LEGAL.matter) + '</span></b>',
+      right: '<div class="pright"><div class="sel">' + ic('crosshair', 15) + '<span>Show</span><b>The whole matter</b>' + ic('chevron-down', 15) + '</div>' +
+        '<span class="ib">' + ic('waypoints', 16) + '</span><span class="ib">' + ic('ellipsis', 16) + '</span></div>',
+      panes: '<div class="pane" data-pane="assessment">' + assessmentHTML() + '</div>' +
+        '<div class="pane" data-pane="claims">' + ltoolbar('Search claims') + '<div class="lgg"><div class="nv"><div class="nvh"><b>Claims</b>' + ic('panel-left-close', 15) + '</div>' +
+        '<div data-claims>' + claimRows('delay') + '</div></div><div class="lgd" data-claim-detail>' + claimDetail('delay') + '</div></div></div>' +
+        '<div class="pane" data-pane="questions">' + ltoolbar('Search questions') + '<div class="lgg"><div class="nv"><div class="nvh"><b>Legal questions</b>' + ic('panel-left-close', 15) + '</div>' +
+        '<div data-qs>' + questionRows('terms') + '</div></div><div class="lgd" data-q-detail>' + questionDetail('terms') + '</div></div></div>' });
+  }
+
+  /* ---- Ask Alice ---- */
+  function askRich(s) {
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\s*\[\[([^\]]+)\]\]/g, function (m, k) { return '<sup class="cite" data-c="' + k + '">[' + k + ']</sup>'; });
+  }
+  /* in the whole app on a wide screen the app shows the list of conversations next to the chat, and no header */
+  function convHTML() {
+    function item(t, on) { return '<div class="cvi' + (on ? ' on' : '') + '"><span' + (on ? ' data-ttl' : '') + '>' + esc(t) + '</span></div>'; }
+    return '<div class="cvl"><div class="cvh">' + ic('panel-left-close', 16) + '<b>Conversations</b></div>' +
+      '<div class="cvn">' + ic('square-pen', 16) + 'New chat</div><div class="cvt"><span class="on">Personal</span><span>Shared</span></div>' +
+      '<div class="cvg">Today</div>' + item(ASK.title, true) + item('Container costs claimed by Harry Logistics') +
+      '<div class="cvg">Older</div>' + item('Terms of the order confirmation') + item('Timeline of the October shipments') + '</div>';
+  }
+  function askHTML(whole) {
+    return (whole ? '<div class="askd">' + convHTML() : '') + '<div class="chat"><div class="chh">' + ic('menu', 16) + '<span class="tt" data-ttl>' + esc(ASK.title) + '</span>' + ic('plus', 16) + '</div>' +
+      '<div class="msgs scr" data-msgs><div class="emp" data-emp hidden><span class="lg">' + logo('e') + '</span>Ask Alice anything about this case.</div>' +
+      '<div class="uq" data-uq><div class="ub">' + esc(ASK.q) + '</div><div class="uacts"><span>' + ic('bookmark', 14) + '</span><span>' + ic('copy', 14) + '</span></div></div>' +
+      '<div class="thk" data-thk hidden>' + ic('loader-circle', 14) + '<span data-thkt>Alice is thinking…</span></div>' +
+      '<div class="aw" data-aw><div class="ans" data-ans>' + ASK.answer.map(function (p) { return '<p>' + askRich(p) + '</p>'; }).join('') +
+      '<div class="asrc">Sources:' + ASK.sources.map(function (d) {
+        return '<span class="sch" data-doc="' + d + '">' + ic('file-text', 12) + '<span>' + esc(ASK.docs[d].name) + '</span></span>';
+      }).join('') + '</div></div><div class="aacts"><span>' + ic('copy', 14) + '</span></div></div></div>' +
+      '<div class="cmp"><div class="cbx"><div class="cta ph" data-cta>Ask a question…</div><div class="crow">' +
+      '<span class="cc">' + ic('files', 16) + '<span>Documents</span><i>6</i></span><span class="cc">' + ic('library', 16) + '<span>Internal library</span></span>' +
+      '<span class="cc">' + ic('landmark', 16) + '<span>External library</span></span><span class="cc">' + ic('sparkles', 16) + '<span>Agent Alice</span></span>' +
+      '<span class="snd">' + ic('arrow-up', 16) + '</span></div></div></div></div>' + (whole ? '</div>' : '') +
+      '<div class="cpop" data-cpop hidden></div>';
+  }
+  /* the document viewer: a sheet over the whole app, as in the app */
+  function viewerHTML() {
+    return '<div class="dvw" data-dvw><div class="dvo" data-close></div><div class="dv"><div class="dvh"><span>' + ic('maximize-2', 16) + '</span><b data-dvt></b>' +
+      '<span>' + ic('download', 16) + '</span><span class="k" data-close>' + ic('x', 16) + '</span></div>' +
+      '<div class="dvb scr" data-dvb></div><div class="dvz">' + ic('zoom-out', 16) + '<span>100%</span>' + ic('zoom-in', 16) + '</div></div></div>';
+  }
+  /* the passages behind a citation, as the app lists them when you point at it */
+  function citeCard(key) {
+    return (ASK.groups[key] || []).map(function (n) {
+      var c = ASK.cites[n], d = ASK.docs[c[0]], line = d.lines.filter(function (l) { return l[0] === c[1]; })[0];
+      return '<div class="cpi" data-n="' + n + '"><span class="cpn">' + n + '</span><span class="cpc"><span class="cpt">' + ic('file-text', 14) +
+        '<span>' + esc(d.name) + '</span></span><span class="cpx">' + esc(line ? line[1] : '') + '</span></span></div>';
+    }).join('');
+  }
+  /* a page of a document, as the viewer shows it; the passages a citation points to can be marked */
+  function docPage(key) {
+    return '<div class="pg">' + ASK.docs[key].lines.map(function (l) {
+      if (l[0] === 's') return '<div class="gap"></div>';
+      if (l[0] === 'k') return '<p><b>' + esc(l[1]) + '</b> ' + esc(l[2]) + '</p>';
+      if (l[0] === 'b') return '<p><b>' + esc(l[1]) + '</b></p>';
+      if (l[0] === 't') return '<p>' + esc(l[1]) + '</p>';
+      return '<p><mark data-p="' + l[0] + '">' + esc(l[1]) + '</mark></p>';
+    }).join('') + '</div>';
+  }
+
+  /* ---- Strategy ---- */
+  function pathNo(i) { return 'Path 0' + (i + 1); }
+  function argsHTML(i) {
+    var p = STRAT.paths[i];
+    function card(a, opp) {
+      return '<div class="ac"><span class="aci' + (opp ? ' opp' : '') + '">' + ic('messages-square', 15) + '</span><p>' + esc(a[0]) +
+        '<span class="chip">' + ic('file-text', 13, 'pdf') + esc(DOCS[a[1]]) + '</span></p></div>';
+    }
+    return '<div class="sah"><span>Arguments in this direction</span><span class="cnt">' + p.args.length + '</span></div>' +
+      p.args.map(function (a) { return card(a); }).join('') +
+      '<div class="sah" style="margin-top:16px"><span>How the other side may respond</span><span class="cnt">' + p.resp.length + '</span></div>' +
+      p.resp.map(function (a) { return card(a, true); }).join('');
+  }
+  function pathsHTML() {
+    var risk = { medium: COL.uncertain, low: COL.client };
+    return '<div class="pane paths" data-pane="paths"><div class="stg"><div class="stp">' + STRAT.paths.map(function (p, i) {
+      var n = p.args.length;
+      return '<div class="pc k' + (i ? '' : ' on') + '" data-path="' + i + '"><div class="pch"><span class="pcn">' + pathNo(i) + '</span><b>' + esc(p.title) + '</b>' +
+        '<span class="pct">' + p.tag + '</span></div><p>' + esc(p.text) + '</p><div class="pcm"><span><i class="dot" style="background:' + risk[p.risk] + '"></i>Risk: ' + p.risk +
+        '</span><span>' + n + (n === 1 ? ' argument' : ' arguments') + '</span></div></div>';
+    }).join('') + '</div><div data-args>' + argsHTML(0) + '</div></div></div>';
+  }
+  function strengthenHTML() {
+    return '<div class="pane" data-pane="strengthen">' + toolbar('Search items', 'Add item') + '<div class="two" style="margin-top:0">' +
+      filters(STRAT.strengthenFilters) + '<div>' + STRAT.strengthen.map(function (g) {
+        return '<div class="mh">' + g[0] + '<em>' + g[3].length + '</em></div>' + g[3].map(function (r) {
+          return '<div class="trow">' + ic(g[1], 16) + '<i class="dot" style="background:' + g[2] + '"></i><div><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>' +
+            ic('chevron-down', 16) + '</div>';
+        }).join('');
+      }).join('') + '</div></div></div>';
+  }
+  /* the two tracks over the weeks, drawn like the app's charts */
+  function timelineHTML() {
+    var cols = 8, axis = '';
+    for (var w = 1; w <= cols; w++) axis += '<span>' + (w === 1 ? 'Week 1' : w) + '</span>';
+    return '<div class="chart tl"><div class="chead"><b>Timeline</b>' + chips([['Negotiation', 3, COL.pre], ['Proceedings', 3, COL.proc]]) + '</div>' +
+      STRAT.next.map(function (t, i) {
+        var m = t.weeks.match(/(\d+)–(\d+)/), a = +m[1], b = +m[2];
+        return '<div class="tlr"><span>' + (i ? 'Proceedings' : 'Negotiation') + '</span><div><b style="left:' + ((a - 1) / cols * 100) + '%;width:' + ((b - a + 1) / cols * 100) +
+          '%;background:' + (i ? COL.proc : COL.pre) + '"></b>' + t.steps.map(function (s) {
+            return '<i style="left:' + ((+s[0].replace(/\D/g, '') - 0.5) / cols * 100) + '%"></i>';
+          }).join('') + '</div></div>';
+      }).join('') + '<div class="tlr tla"><span></span><div>' + axis + '</div></div></div>';
+  }
+  function nextHTML() {
+    return '<div class="pane" data-pane="next">' + toolbar('Search steps', 'Add step') + timelineHTML() + '<div class="tracks">' + STRAT.next.map(function (t, i) {
+      return '<div class="trk"><div class="trkh"><span class="aq ' + (i ? 'b' : 'g') + '">' + ic(t.icon, 16) + '</span><b>' + esc(t.title) + '</b><span class="pct">' + t.weeks + '</span></div>' +
+        t.steps.map(function (s) {
+          return '<div class="tst"><time>' + s[0] + '</time><i class="dot" style="background:' + (i ? COL.proc : COL.pre) + '"></i><div><p>' + esc(s[1]) + '</p>' +
+            (s[2] ? '<span class="chip">' + ic(s[2][0], 13) + esc(s[2][1]) + '</span>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }).join('') + '</div></div>';
+  }
+  function strategyHTML() {
+    return panelHTML({ snap: true, grip: false, tabs: STRAT.tabs,
+      crumb: '<span class="pc1">' + ic('route', 14) + '<em>Strategy</em></span><i>/</i><b>' + ic('target', 15) + '<span>' + esc(STRAT.objective) + '</span></b>',
+      right: '<div class="pright"><div class="tg"><span>Objective view</span><span class="on">Client perspective</span></div><span class="ib">' + ic('ellipsis', 16) + '</span></div>',
+      panes: pathsHTML() + strengthenHTML() + nextHTML(),
+      extra: '<div class="stb" data-stb><div><span>Chosen direction</span><b data-chosen>' + pathNo(0) + ' · ' + esc(STRAT.paths[0].title) + '</b></div>' +
+        '<span class="stgo">' + ic('wand-sparkles', 16) + 'Draft the arguments</span></div>' });
+  }
+
+  /* ---- an argument ---- */
+  function cardHTML(o) {
+    return '<div class="acd' + (o.shut ? ' shut' : '') + '"><div class="ahd' + (o.toggle ? ' k" data-toggle="1' : '') + '"><span class="aq ' + o.tint + '">' + ic(o.icon, 16) + '</span>' +
+      '<h3>' + o.title + '</h3>' + o.btns.map(function (b) { return '<span class="ib' + (b === 'chevron-down' ? ' tw' : '') + '">' + ic(b, 15) + '</span>'; }).join('') + '</div>' +
+      (o.body ? '<div class="acb">' + o.body + '</div>' : '') + '</div>';
+  }
+  function argumentHTML() {
+    function cited(p) { return '<p>' + rich(p) + '</p>'; }
+    var tools = ['refresh-cw', 'wand-sparkles', 'pencil', 'copy', 'chevron-down'];
+    var main = cardHTML({ tint: 'g', icon: 'messages-square', title: 'Argument', btns: ['pencil', 'copy', 'chevron-down'], toggle: true, body: '<p>' + esc(ARG.claim) + '</p>' }) +
+      cardHTML({ tint: 'b', icon: 'pen-line', title: 'Draft', btns: tools, toggle: true,
+        body: '<p class="ttl">' + esc(ARG.draftTitle) + '</p>' + ARG.draft.map(cited).join('') +
+          '<div class="srcs">Sources:<span class="chip">' + ARG.sources + ' sources' + ic('chevron-down', 13) + '</span></div>' }) +
+      cardHTML({ tint: 'a', icon: 'lightbulb', title: 'Reasoning', btns: tools, toggle: true, shut: true,
+        body: '<h4 class="big">' + esc(ARG.reasoningTitle) + '</h4>' + ARG.reasoning.map(function (s) { return '<h4>' + esc(s[0]) + '</h4>' + s[1].map(cited).join(''); }).join('') });
+    var aside = cardHTML({ tint: 'm', icon: 'folder-open', title: 'Sources', btns: ['pencil', 'chevron-down'], shut: true }) +
+      cardHTML({ tint: 'm', icon: 'git-branch', title: 'Related', btns: ['maximize-2', 'chevron-down'], toggle: true,
+        body: '<div class="rt"><div class="rr on">' + ic('message-square', 16, 'ok') + '<span>' + esc(ARG.title) + '</span></div>' +
+          '<div class="rk"><s></s><div class="rr">' + ic('message-square', 16, 'no') + '<span>' + esc(ARG.counter) + '</span></div></div>' +
+          '<div class="rlg"><span><i class="dot" style="background:#16A34A"></i>Own</span><span><i class="dot" style="background:#EF4444"></i>Opposing</span></div></div>' });
+    return '<div class="ap"><div class="aph"><span class="bk">' + ic('arrow-left', 16) + '</span><h1>' + esc(ARG.title) + '</h1><span class="own">Own</span>' +
+      '<span class="ib">' + ic('ellipsis', 16) + '</span></div><div class="apc scr"><div class="apg"><div class="apm">' + main + '</div><div class="apa">' + aside + '</div></div></div></div>';
+  }
+
+  /* ---- the Document Generator, with the firm's templates ---- */
+  function browseHTML(sel) {
+    var all = TPL.folders.reduce(function (n, f) { return n + f.items.length; }, 0);
+    function row(id, icon, tint, name, n) {
+      return '<div class="bwr k' + (id === sel ? ' on' : '') + '" data-dg="' + id + '">' + ic(icon, 16, tint) + '<span>' + esc(name) + '</span><em>' + n + '</em>' + ic('check', 16, 'chk') + '</div>';
+    }
+    return '<div class="bwg t"><div class="bwl"><i class="dot" style="background:#2F7C86"></i>Drafted by Alice</div>' + row('alice', 'sparkles', 't', 'Alice documents', TPL.alice.length) + '</div>' +
+      '<div class="bwg a"><div class="bwl"><i class="dot" style="background:#F59E0B"></i>Your templates</div>' + row('all', 'library', 'a', 'All templates', all) +
+      TPL.folders.map(function (f) { return row(f.id, 'folder', 'a', f.name, f.items.length); }).join('') + '</div>';
+  }
+  function docListHTML(sel) {
+    if (sel === 'alice') {
+      return '<div class="dgh"><b>Alice documents</b><span>Alice writes these section by section from your case analysis.</span></div><div class="dgl scr" data-dgl>' +
+        TPL.alice.map(function (d) { return '<div class="dgi"><span class="dq t">' + ic(d[0], 16) + '</span><span>' + esc(d[1]) + '</span></div>'; }).join('') + '</div>';
+    }
+    var fs = sel === 'all' ? TPL.folders : TPL.folders.filter(function (f) { return f.id === sel; }), items = [];
+    fs.forEach(function (f) { f.items.forEach(function (t) { items.push([t, f.name]); }); });
+    return '<div class="dgh"><b>' + esc(sel === 'all' ? 'All templates' : fs[0].name) + '</b><span>Your firm’s own Word templates. Alice fills them with the facts of this case.</span></div>' +
+      '<div class="dgl scr" data-dgl>' + items.map(function (t) {
+        return '<div class="dgi"><span class="dq a">' + ic('file-text', 16) + '</span><span>' + esc(t[0]) + '</span><em>' + (sel === 'all' ? esc(t[1]) : 'DOCX') + '</em></div>';
+      }).join('') + '</div>';
+  }
+  function templatesHTML() {
+    return '<div class="dg"><h2>Create a document</h2><p>Let Alice draft one from your case analysis, or fill one of your firm\'s templates.</p>' +
+      '<div class="dgt"><div class="dgs">' + ic('search', 16) + '<span>Search documents and templates</span></div>' +
+      '<div class="seg"><span>Drafted by Alice<em>8</em></span><span class="on">Create new</span></div></div>' +
+      '<div class="dgb"><div class="bw"><div class="nvh"><b>Browse</b>' + ic('panel-left-close', 15) + '</div><div data-bw>' + browseHTML('demand') + '</div></div>' +
+      '<div class="dgr" data-dgr>' + docListHTML('demand') + '</div></div>' +
+      '<div class="dgf">Which document should we make next?<b>Suggest a document type' + ic('arrow-right', 14) + '</b></div></div>';
+  }
+
+  /* ---- the whole app, or one page of it ---- */
+  var PAGES = { understand: 'Factual analysis', facts: 'Factual analysis', map: 'Factual analysis', legal: 'Legal analysis', ask: 'Ask alice',
+    strategize: 'Strategy', strategy: 'Strategy', argument: ['Arguments', ARG.title], execute: ['Document Generator', LETTER.name],
+    rewrite: ['Document Generator', LETTER.name], templates: 'Document Generator' };
+  var ACTIVE = { understand: 'factual', facts: 'factual', map: 'factual', legal: 'legal', ask: 'ask', strategize: 'strategy', strategy: 'strategy',
+    argument: 'args', execute: 'docgen', rewrite: 'docgen', templates: 'docgen' };
+  function pageHTML(view, whole) {
+    switch (view) {
+      case 'facts': return factualPanel(true);
+      case 'understand': case 'map': return canvasHTML() + factualPanel(false);
+      case 'legal': return legalHTML();
+      case 'ask': return askHTML(whole);
+      case 'strategize': case 'strategy': return strategyHTML();
+      case 'argument': return argumentHTML();
+      case 'execute': case 'rewrite': return rewriteHTML();
+      default: return templatesHTML();
+    }
+  }
+  /* whole: the rail and the case menu around the page, as on Home; otherwise only the top bar and the page */
+  function appHTML(view, whole) {
+    var up = view === 'strategize' || view === 'strategy';
+    var inner = topHTML(['Cases', 'Harry Logistics'].concat(PAGES[view])) + (whole ? menuHTML(ACTIVE[view]) + stripHTML(ACTIVE[view]) : '') +
+      '<div class="main">' + pageHTML(view, whole) + '<div class="fab' + (up ? ' up' : '') + '">' + logo('f') + '</div></div>' + (view === 'ask' ? viewerHTML() : '');
+    return whole ? '<div class="app">' + railHTML() + inner + '</div>' : '<div class="app focus">' + inner + '</div>';
   }
 
   /* ---------- behaviour ---------- */
+  var LABELS = { understand: CASE.label, facts: CASE.label, map: CASE.label, strategize: STRAT.label, strategy: STRAT.label,
+    execute: LETTER.label, rewrite: LETTER.label, legal: LEGAL.label, ask: ASK.label, argument: ARG.label, templates: TPL.label };
+  var START = { understand: 'overview', facts: 'facts', map: 'relations', legal: 'claims', strategize: 'paths', strategy: 'paths' };
+
   function mount(host) {
     if (host.shadowRoot) return;
     var asked = (host.getAttribute('data-alice-mockup') || '').toLowerCase();
-    var view = asked === 'execute' || asked === 'strategize' ? asked : 'understand';
+    var view = FULL[asked] || FOCUS[asked] ? asked : 'understand';
+    var whole = !!FULL[view] || host.hasAttribute('data-alice-app'), focus = !whole;   /* data-alice-app: the whole app around one page */
     var root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + CSS + '</style>' + appHTML(view);
+    root.innerHTML = '<style>' + CSS + '</style>' + appHTML(view, whole);
     if (!host.hasAttribute('role')) host.setAttribute('role', 'img');
-    if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', view === 'execute' ? LETTER.label : view === 'strategize' ? STRAT.label : CASE.label);
+    if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', LABELS[view]);
     if (!host.hasAttribute('data-nosnippet')) host.setAttribute('data-nosnippet', '');
 
     var $ = function (s) { return root.querySelector(s); };
-    var app = $('.app'), cv = $('.cv'), graph = $('.cv .graph'), zoomLabel = $('.zoom span'), panel = $('.panel'), bar = $('.bar');
-    var rwc = $('.rwc'), tail = $('[data-tail]');
-    var current = 'overview';
+    var app = $('.app'), main = $('.main'), cv = $('.cv'), graph = $('.cv .graph'), zoomLabel = $('.zoom span'), panel = $('.panel'), bar = $('.bar');
+    var rwc = $('.rwc'), tail = $('[data-tail]'), fab = $('.fab'), stb = $('[data-stb]');
+    var pop = $('[data-cpop]'), dvw = $('[data-dvw]'), msgs = $('[data-msgs]');
+    var current = null, scale = 1, popT = 0, cvH = 0, snapped = false, snapLock = 0;
+    /* with data-alice-explore, the analysis page behaves like the app: scrolling down slides the panel up over the
+       map, then scrolls in the panel; scrolling up from its top brings the map back. The grip and the expand button
+       do the same. */
+    var canSnap = !!(cv && panel && host.hasAttribute('data-alice-explore'));
 
-    /* fit the drawing to the element: the app keeps its width and takes the element's height */
+    /* fit the drawing to the element: the app keeps its width and takes the element's height. The whole app is
+       drawn at the desktop width (the tablet width in a small element); one page at least at the app's tablet
+       width, so that its text stays readable */
     function layout() {
       var w = host.clientWidth, h = host.clientHeight;
       if (!w || !h) return;
-      var strip = w < 560, DW = strip ? WS : W, mw = DW - RAIL - (strip ? STRIP : MENU);
-      var s = w / DW, H = Math.round(h / s);
+      var strip = !focus && w < 560, narrow = focus && w < 560;
+      var DW = focus ? (narrow ? FN : Math.min(Math.max(w, FW), FX)) : strip ? WS : W;
+      var mw = focus ? DW : DW - RAIL - (strip ? STRIP : MENU);
+      var s = w / DW, H = Math.ceil(h / s);
+      scale = s;
       app.classList.toggle('strip', strip);
+      app.classList.toggle('narrow', narrow);
+      app.classList.toggle('m9', mw >= 896);     /* the app's own breakpoints for its pages */
+      app.classList.toggle('m10', mw >= 1000);
       app.style.width = DW + 'px';
       app.style.height = H + 'px';
       app.style.transform = 'scale(' + s + ')';
-      /* the Rewrite screen: in the tablet layout the app stacks the options under the letter, so show where
-         the letter ends and they begin (the app's own view, scrolled down) */
-      if (rwc) { rwc.scrollTop = strip && tail ? Math.max(0, tail.offsetTop - 8) : 0; return; }
-      if (!cv) return;                          /* the rest is for the case map */
-      var mainH = H - TOP, cvH = Math.round(Math.min(Math.max(mainH * (strip ? 0.55 : 0.472), 230), 440));
-      cv.style.height = cvH + 'px';
-      panel.style.top = cvH + 'px';
-      /* the map fits between the top and the zoom control, like the app's "fit view" */
-      var gw = 512 + NW, gh = 194 + NH, room = cvH - 16 - 42 - 16 - 24;
-      var z = Math.floor(Math.min(1, room / gh, (mw - 96) / gw) * 20) / 20;
-      var gx = Math.round((mw - gw * z) / 2), gy = Math.max(20, Math.round(cvH - 16 - 42 - 16 - gh * z));
-      graph.style.transform = 'translate(' + gx + 'px,' + gy + 'px) scale(' + z + ')';
-      zoomLabel.textContent = Math.round(z * 100) + '%';
+      closePop();
+      /* the Rewrite screen in the whole app: in the tablet layout the app stacks the options under the letter, so
+         show where the letter ends and they begin (the app's own view, scrolled down) */
+      if (rwc && whole) rwc.scrollTop = strip && tail ? Math.max(0, tail.offsetTop - 8) : 0;
+      if (cv) {
+        var mainH = H - TOP;
+        cvH = Math.round(Math.min(Math.max(mainH * (view === 'map' ? 0.56 : strip ? 0.55 : 0.472), 230), 440));
+        cv.style.height = cvH + 'px';
+        panel.style.top = (snapped ? 0 : cvH) + 'px';
+        /* the map fits between the top and the zoom control, like the app's "fit view" */
+        var gw = 512 + NW, gh = 194 + NH, room = cvH - 16 - 42 - 16 - 24, gy;
+        if (view === 'map') room = cvH - 54 - 16 - 42 - 12;    /* one page: keep the map clear of the controls on top */
+        var z = Math.floor(Math.min(1, room / gh, (mw - 96) / gw) * 20) / 20;
+        var gx = Math.round((mw - gw * z) / 2);
+        if (view === 'map') gy = Math.round(54 + (room - gh * z) / 2);
+        else gy = Math.max(20, Math.round(cvH - 16 - 42 - 16 - gh * z));
+        graph.style.transform = 'translate(' + gx + 'px,' + gy + 'px) scale(' + z + ')';
+        zoomLabel.textContent = Math.round(z * 100) + '%';
+      }
       moveBar(false);
+      tabInView();
+    }
+    /* keep the chosen tab in view where the row of tabs is cut off */
+    function tabInView() {
+      var t = root.querySelector('.tab.on');
+      if (!t) return;
+      var row = t.parentNode, right = t.offsetLeft + t.offsetWidth;
+      if (right + 8 <= row.clientWidth) row.scrollLeft = 0;
+      else if (right > row.scrollLeft + row.clientWidth || t.offsetLeft < row.scrollLeft) row.scrollLeft = right - row.clientWidth + 16;
     }
     function moveBar(animate) {
       var t = root.querySelector('.tab.on');
-      if (!t) return;
+      if (!t || !bar) return;
       if (!animate) bar.style.transition = 'none';
       bar.style.width = t.offsetWidth + 'px';
       bar.style.transform = 'translateX(' + t.offsetLeft + 'px)';
       if (!animate) { bar.offsetWidth; bar.style.transition = ''; }
     }
-    function setTab(id) {
-      if (current === id) return;
-      root.querySelector('[data-pane="' + current + '"]').classList.remove('on', 'in');
-      root.querySelector('.tab.on').classList.remove('on');
-      root.querySelector('[data-tab="' + id + '"]').classList.add('on');
-      root.querySelector('[data-pane="' + id + '"]').classList.add('on', 'in');
+    function setTab(id, quiet) {
+      var pane = root.querySelector('[data-pane="' + id + '"]');
+      if (!pane || id === current) return;
+      if (current) {
+        root.querySelector('[data-pane="' + current + '"]').classList.remove('on', 'in');
+        root.querySelector('[data-tab="' + current + '"]').classList.remove('on');
+      }
+      var t = root.querySelector('[data-tab="' + id + '"]');
+      t.classList.add('on');
+      pane.classList.add('on');
+      if (!quiet) pane.classList.add('in');
+      pane.scrollTop = 0;
       current = id;
-      moveBar(true);
+      if (stb) { stb.hidden = id !== 'paths'; fab.classList.toggle('up', id === 'paths'); }
+      tabInView();
+      moveBar(!quiet);
     }
     function setActor(id) {
       var rows = root.querySelector('[data-actors]'), card = rows.parentNode;
@@ -793,24 +1480,252 @@
       root.querySelector('[data-rels]').innerHTML = relRows(id);
       root.querySelector('[data-rel-detail]').innerHTML = relDetail(id);
     }
-    /* Strategize: choosing a path shows its arguments and makes it the chosen direction */
+    /* Strategy: choosing a path shows its arguments and makes it the chosen direction */
     function setPath(i) {
       [].forEach.call(root.querySelectorAll('[data-path]'), function (c, j) { c.classList.toggle('on', j === i); });
       root.querySelector('[data-args]').innerHTML = argsHTML(i);
       root.querySelector('[data-chosen]').textContent = pathNo(i) + ' · ' + STRAT.paths[i].title;
     }
+    function setClaim(id) {
+      root.querySelector('[data-claims]').innerHTML = claimRows(id);
+      root.querySelector('[data-claim-detail]').innerHTML = claimDetail(id);
+    }
+    function setQuestion(id) {
+      root.querySelector('[data-qs]').innerHTML = questionRows(id);
+      root.querySelector('[data-q-detail]').innerHTML = questionDetail(id);
+    }
+    function setFolder(id) {
+      root.querySelector('[data-bw]').innerHTML = browseHTML(id);
+      var r = root.querySelector('[data-dgr]');
+      r.innerHTML = docListHTML(id);
+      if (!REDUCED) r.querySelector('[data-dgl]').classList.add('in');
+    }
 
-    /* clicks: tabs, parties and lines on the map, rows in the lists */
+    /* Ask Alice: pointing at a citation lists its passages; clicking one, or a source, opens the document */
+    function closePop() { if (pop && !pop.hidden) pop.hidden = true; }
+    function showPop(el) {
+      var key = el.getAttribute('data-c');
+      if (!pop.hidden && pop.getAttribute('data-for') === key) return;
+      pop.innerHTML = citeCard(key);
+      pop.setAttribute('data-for', key);
+      pop.hidden = false;
+      var m = main.getBoundingClientRect(), r = el.getBoundingClientRect();
+      var mw = m.width / scale, mh = m.height / scale, ph = pop.offsetHeight;
+      var x = (r.left + r.width / 2 - m.left) / scale, top = (r.bottom - m.top) / scale + 6;
+      if (top + ph > mh - 8) top = Math.max(8, (r.top - m.top) / scale - 6 - ph);
+      pop.style.left = Math.round(Math.min(Math.max(8, x - 144), mw - 296)) + 'px';
+      pop.style.top = Math.round(top) + 'px';
+      pop.scrollTop = 0;
+    }
+    function citeClick(el) {
+      var key = el.getAttribute('data-c'), list = ASK.groups[key] || [];
+      if (list.length === 1) { var c = ASK.cites[list[0]]; openDoc(c[0], c[1]); }
+      else if (pop.hidden || pop.getAttribute('data-for') !== key) showPop(el);
+      else closePop();
+    }
+    function openDoc(key, passage) {
+      closePop();
+      var body = root.querySelector('[data-dvb]'), cited = {};
+      root.querySelector('[data-dvt]').textContent = ASK.docs[key].name;
+      body.innerHTML = docPage(key);
+      Object.keys(ASK.cites).forEach(function (n) { if (ASK.cites[n][0] === key) cited[ASK.cites[n][1]] = 1; });
+      [].forEach.call(body.querySelectorAll('mark'), function (mk) {
+        var id = mk.getAttribute('data-p');
+        if (passage ? id === passage : cited[id]) mk.classList.add('on');
+      });
+      dvw.classList.add('on');
+      var first = body.querySelector('mark.on');
+      body.scrollTop = first ? Math.max(0, first.offsetTop - Math.round(body.clientHeight * 0.3)) : 0;
+    }
+    function closeDoc() { if (dvw) dvw.classList.remove('on'); }
+
+    /* the answer, as the app gives it: the question goes out, Alice thinks and searches, the answer streams in,
+       and the citations and sources follow */
+    var askT = [], words = null, played = false, seen = null;
+    function after(fn, ms) { askT.push(setTimeout(fn, ms)); }
+    function setTitle(t) { [].forEach.call(root.querySelectorAll('[data-ttl]'), function (e) { e.textContent = t; }); }
+    function wrapWords(ans) {
+      if (words) return words;
+      words = [];
+      [].forEach.call(ans.querySelectorAll('p'), function (p) {
+        var walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+        while ((n = walk.nextNode())) if (!n.parentNode.closest('.cite')) nodes.push(n);
+        nodes.forEach(function (t) {
+          var frag = document.createDocumentFragment();
+          t.nodeValue.split(/(\s+)/).forEach(function (x) {
+            if (!x) return;
+            if (/^\s+$/.test(x)) { frag.appendChild(document.createTextNode(x)); return; }
+            var sp = document.createElement('span');
+            sp.className = 'w';
+            sp.textContent = x;
+            frag.appendChild(sp);
+            words.push(sp);
+          });
+          t.parentNode.replaceChild(frag, t);
+        });
+      });
+      return words;
+    }
+    function askState(final) {
+      askT.forEach(clearTimeout);
+      askT = [];
+      var emp = $('[data-emp]'), uq = $('[data-uq]'), aw = $('[data-aw]'), cta = $('[data-cta]');
+      emp.hidden = final;
+      emp.style.opacity = '';
+      uq.hidden = !final;
+      aw.hidden = !final;
+      $('[data-thk]').hidden = true;
+      uq.classList.remove('in');
+      aw.classList.remove('in');
+      $('[data-ans]').classList.remove('ld');
+      if (words) words.forEach(function (w) { w.classList.remove('h'); });
+      cta.className = 'cta ph';
+      cta.textContent = 'Ask a question…';
+      $('.snd').classList.remove('on');
+      setTitle(final ? ASK.title : 'New conversation');
+      msgs.scrollTop = 0;
+    }
+    function askPlay() {
+      played = true;
+      if (seen) { seen.disconnect(); seen = null; }
+      closeDoc();
+      closePop();
+      if (REDUCED) { askState(true); return; }
+      askState(false);
+      var cta = $('[data-cta]'), snd = $('.snd'), emp = $('[data-emp]'), uq = $('[data-uq]'), thk = $('[data-thk]'), thkt = $('[data-thkt]');
+      var aw = $('[data-aw]'), ans = $('[data-ans]'), q = ASK.q, i = 0;
+      wrapWords(ans);
+      after(function type() {
+        if (!i) { cta.className = 'cta tp'; snd.classList.add('on'); }
+        i = Math.min(q.length, i + 2);
+        cta.textContent = q.slice(0, i);
+        if (i < q.length) after(type, 28); else after(send, 350);
+      }, 600);
+      function send() {
+        cta.className = 'cta ph';
+        cta.textContent = 'Ask a question…';
+        snd.classList.remove('on');
+        emp.style.opacity = '0';
+        after(function () { emp.hidden = true; uq.hidden = false; uq.classList.add('in'); }, 200);
+        after(function () { thkt.textContent = 'Alice is thinking…'; thk.hidden = false; }, 550);
+        after(function () { thkt.textContent = 'Searching documents…'; }, 1500);
+        after(stream, 2400);
+      }
+      function stream() {
+        thk.hidden = true;
+        ans.classList.add('ld');
+        words.forEach(function (w) { w.classList.add('h'); });
+        aw.hidden = false;
+        aw.classList.add('in');
+        var k = 0;
+        (function tick() {
+          var n = Math.min(words.length, k + 4);
+          for (; k < n; k++) words[k].classList.remove('h');
+          if (k < words.length) after(tick, 40); else after(done, 700);
+        })();
+      }
+      function done() { ans.classList.remove('ld'); setTitle(ASK.title); }
+    }
+
+    /* clicks: tabs, parties and lines on the map, rows in the lists, cards, folders, citations and sources */
     root.addEventListener('click', function (ev) {
-      var el = ev.target.closest('[data-tab],[data-node],[data-edge],[data-actor],[data-rel],[data-path]');
+      var el = ev.target.closest('[data-tab],[data-node],[data-edge],[data-actor],[data-rel],[data-path],[data-claim],[data-q],[data-toggle],[data-dg],[data-c],[data-n],[data-doc],[data-close],[data-snap]');
+      if (!el || !el.hasAttribute('data-c')) { if (!(el && el.hasAttribute('data-n'))) closePop(); }
       if (!el) return;
-      if (el.dataset.tab) setTab(el.dataset.tab);
-      else if (el.dataset.node) { setActor(el.dataset.node); setTab('actors'); }
-      else if (el.dataset.edge) { setRel(el.dataset.edge); setTab('relations'); }
-      else if (el.dataset.actor) setActor(el.dataset.actor);
-      else if (el.dataset.rel) setRel(el.dataset.rel);
-      else if (el.dataset.path) setPath(+el.dataset.path);
+      var d = el.dataset;
+      if (d.tab) setTab(d.tab);
+      else if (d.node) { setActor(d.node); setTab('actors'); }
+      else if (d.edge) { setRel(d.edge); setTab('relations'); }
+      else if (d.actor) setActor(d.actor);
+      else if (d.rel) setRel(d.rel);
+      else if (d.path) setPath(+d.path);
+      else if (d.claim) setClaim(d.claim);
+      else if (d.q) setQuestion(d.q);
+      else if (d.toggle) el.parentNode.classList.toggle('shut');
+      else if (d.dg) setFolder(d.dg);
+      else if (d.c) citeClick(el);
+      else if (d.n) { var c = ASK.cites[d.n]; openDoc(c[0], c[1]); }
+      else if (d.doc) openDoc(d.doc);
+      else if (el.hasAttribute('data-close')) closeDoc();
+      else if (el.hasAttribute('data-snap')) setSnap(!snapped);
     });
+    if (pop) {
+      root.addEventListener('pointerover', function (ev) {
+        if (ev.pointerType && ev.pointerType !== 'mouse') return;
+        var c = ev.target.closest('[data-c]');
+        if (c || ev.target.closest('[data-cpop]')) clearTimeout(popT);
+        if (c && (ASK.groups[c.getAttribute('data-c')] || []).length) showPop(c);
+      });
+      root.addEventListener('pointerout', function (ev) {
+        if (ev.pointerType && ev.pointerType !== 'mouse') return;
+        var from = ev.target.closest('[data-c],[data-cpop]'), to = ev.relatedTarget && ev.relatedTarget.closest ? ev.relatedTarget.closest('[data-c],[data-cpop]') : null;
+        if (from && !to) { clearTimeout(popT); popT = setTimeout(closePop, 250); }
+      });
+      document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closePop(); closeDoc(); } });
+    }
+
+    /* data-alice-explore: after a click the visitor can scroll inside the drawing, until the pointer leaves it or
+       they tap elsewhere on the page */
+    if (host.hasAttribute('data-alice-explore')) {
+      host.addEventListener('pointerdown', function () { app.classList.add('explore'); });
+      host.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') app.classList.remove('explore'); });
+      document.addEventListener('pointerdown', function (ev) {
+        if ((ev.composedPath ? ev.composedPath() : []).indexOf(host) < 0) app.classList.remove('explore');
+      }, true);
+    }
+
+    function setSnap(on) {
+      if (!canSnap || on === snapped) return;
+      snapped = on;
+      snapLock = Date.now() + 480;       /* one gesture moves the panel once; the next one scrolls in it */
+      panel.classList.add('mv');
+      panel.classList.toggle('snap', on);
+      panel.style.top = (on ? 0 : cvH) + 'px';
+      panel.querySelector('.pright [data-snap]').innerHTML = ic(on ? 'waypoints' : 'chevrons-up', 16);
+      if (!on) root.querySelector('.pane.on').scrollTop = 0;
+      setTimeout(function () { panel.classList.remove('mv'); }, 450);
+    }
+    if (canSnap) {
+      [].forEach.call(root.querySelectorAll('[data-snap]'), function (e) { e.classList.add('k'); });
+      main.addEventListener('wheel', function (ev) {
+        if (!app.classList.contains('explore')) return;     /* until the visitor clicks in, the page scrolls */
+        if (Date.now() < snapLock) { ev.preventDefault(); return; }
+        var pane = root.querySelector('.pane.on');
+        if (ev.deltaY > 0 && !snapped) { ev.preventDefault(); setSnap(true); }
+        else if (ev.deltaY < 0 && snapped && pane.scrollTop <= 0) { ev.preventDefault(); setSnap(false); }
+      }, { passive: false });
+      var ty = null;
+      main.addEventListener('touchstart', function (ev) { ty = ev.touches[0].clientY; }, { passive: true });
+      main.addEventListener('touchmove', function (ev) {
+        if (ty === null || !app.classList.contains('explore')) return;
+        var dy = ev.touches[0].clientY - ty, pane = root.querySelector('.pane.on');
+        if (Date.now() < snapLock) { if (ev.cancelable) ev.preventDefault(); return; }
+        if (dy < -2 && !snapped) { if (ev.cancelable) ev.preventDefault(); setSnap(true); ty = null; }
+        else if (dy > 2 && snapped && pane.scrollTop <= 0) { if (ev.cancelable) ev.preventDefault(); setSnap(false); ty = null; }
+      }, { passive: false });
+    }
+
+    /* data-alice-tab: the tab to start on, and to switch to when the page changes it */
+    function wanted() {
+      var t = (host.getAttribute('data-alice-tab') || '').toLowerCase();
+      return /^[a-z]+$/.test(t) && root.querySelector('[data-pane="' + t + '"]') ? t : null;
+    }
+    if (panel) {
+      setTab(wanted() || START[view], true);
+      if ('MutationObserver' in window) new MutationObserver(function () { var t = wanted(); if (t) setTab(t); })
+        .observe(host, { attributes: true, attributeFilter: ['data-alice-tab'] });
+    }
+
+    /* Ask Alice plays once, when at least half of it is on screen (or on the event "alice-mockup:play") */
+    if (msgs) {
+      host.addEventListener('alice-mockup:play', askPlay);
+      if (REDUCED || !('IntersectionObserver' in window)) askState(true);
+      else {
+        askState(false);
+        seen = new IntersectionObserver(function (en) { if (en[0].isIntersecting && !played) askPlay(); }, { threshold: 0.5 });
+        seen.observe(host);
+      }
+    }
 
     layout();
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(host);
@@ -821,5 +1736,12 @@
     }
   }
 
-  hosts.forEach(function (h) { try { mount(h); } catch (e) { if (window.console) console.warn('Alice mockup:', e); } });
+  /* each drawing is made when its element comes near the screen; until then the element shows its still */
+  function start(h) { try { mount(h); } catch (e) { if (window.console) console.warn('Alice mockup:', e); } }
+  if ('IntersectionObserver' in window) {
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { near.unobserve(en.target); start(en.target); } });
+    }, { rootMargin: '600px 0px' });
+    hosts.forEach(function (h) { near.observe(h); });
+  } else hosts.forEach(start);
 })();
