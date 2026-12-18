@@ -37,6 +37,7 @@ The loader loads `alice-mockup.js` on pages with an element that has `data-alice
 - `data-alice-tab`: optional, the tab to start on. Changing it later switches the tab, so a page can drive one mockup from its own text, for example the Strategize chapter's three items. `strategize` and `strategy`: `paths`, `strengthen`, `next`. `legal`: `assessment`, `claims`, `questions`, or `criteria`: the legal questions, scrolled so the criteria of the chosen question are at the top. `understand` and `facts`: `overview`, `facts`, `actors`, `relations`, `procedure`, `positions`, `open`.
 - `data-alice-app`: optional, on a one-page mockup: draws it inside the whole app (see above). In the whole app, Ask Alice shows the list of conversations next to the chat, as the app does on a wide screen.
 - `data-alice-explore`: optional. After a click in the mockup the visitor can scroll inside it (the lists, the answer, the letter), until the pointer leaves it or they tap elsewhere. In `understand` and `facts` it then works as in the app: scrolling down first slides the panel up over the map, then scrolls in the panel; scrolling back up from its top brings the map back (the grip and the expand button do the same). Without this option, scrolling over the mockup always scrolls the page, as on Home.
+- `data-alice-theme`: optional, `dark` or `light`: fixes this mockup in that mode, whatever the page does (see Light and dark).
 - The event `alice-mockup:play` on an `ask` element plays its answer again: `el.dispatchEvent(new Event('alice-mockup:play'))`.
 - `data-nosnippet`: keeps the mockup's text out of Google's snippets. Set it on the element in Webflow, so it is in the page from the start.
 - Screen readers get one image (`role="img"`) with one short English label. An `aria-label` set on the element in Webflow replaces it.
@@ -45,11 +46,19 @@ The loader loads `alice-mockup.js` on pages with an element that has `data-alice
 - Only `ask` moves by itself, once. With "reduce motion" on, it shows the answer straight away.
 - It uses the site's Inter font and keeps its own styles apart from the site's (shadow DOM).
 
+## Light and dark
+
+The mockups follow the page: they are drawn dark while the page's `<html>` element has `data-theme="dark"`, and light otherwise. They switch as soon as that attribute changes, so a light/dark switch on the site only has to set or remove it on `<html>`. They don't follow the device setting by themselves: the site's own script decides and sets `data-theme`.
+
+The dark mockups use the colours of the app's own dark mode: the near-black surfaces, the grey map canvas, the blue for what is selected, the app's dark status and chart colours. In light they look exactly as with v1.11.0. A document opened in the `ask` viewer stays a white page.
+
+`data-alice-theme="dark"` or `"light"` on an element fixes that one mockup in that mode.
+
 ## Loader line
 
 ```js
-{ on: '[data-alice-mockup]', file: 'v1.11.0/mockup/alice-mockup.js',
-  integrity: 'sha384-W75TFIUusc1Gcz36n1hA4xjnMEKKHFy48n6aT3ciWzBpRR8NVC81Nft4fom63eiy',
+{ on: '[data-alice-mockup]', file: 'v1.12.0/mockup/alice-mockup.js',
+  integrity: 'sha384-uVqhghYY8y3aLGGFLOquz1Zfinp0Rs5aQ5rJ+ppOMzm4Q0KoBGSeQ7nHT/Kmavsg',
   data: {} }
 ```
 
@@ -65,6 +74,7 @@ openssl dgst -sha384 -binary alice-mockup.js | openssl base64 -A
 
 ## Versions
 
+- v1.12.0: light and dark. The mockups are drawn dark while the page's `<html>` has `data-theme="dark"`, in the colours of the app's own dark mode, and switch when it changes; `data-alice-theme` fixes one mockup in a mode. In light they look exactly as with v1.11.0. Integrity `sha384-uVqhghYY8y3aLGGFLOquz1Zfinp0Rs5aQ5rJ+ppOMzm4Q0KoBGSeQ7nHT/Kmavsg`.
 - v1.11.0: the legal analysis as the app shows it now: claims with what supports and limits them, what could still change them and their underlying legal questions; legal questions in the app's groups, with Why it matters, How Alice applies it, the criteria with their status and the reasoning. `data-alice-tab="criteria"` starts `legal` at the criteria. The case map has the parties and the people who act for them (seven, six relations, as the app now draws this case), in `understand`, `facts` and `map`; the tab counts follow that analysis. A click on a party or a relation puts it in focus, as in the app. `map` is now the whole-page map with the panel down to its tabs. Integrity `sha384-W75TFIUusc1Gcz36n1hA4xjnMEKKHFy48n6aT3ciWzBpRR8NVC81Nft4fom63eiy`.
 - v1.10.1: the same mockups as v1.10.0 (only the version in the file's first line differs). The v1.10.0 release on GitHub holds the v1.9.0 file by mistake, so the site uses v1.10.1. Integrity `sha384-G/YXL2hR6UsPKXjI433/1GjoMI8U0KEjBdgnNEOlmDMwUr7usRPHoxa4NDIljNfz`.
 - v1.10.0: adds the one-page mockups for the Product page (`facts`, `legal`, `map`, `ask`, `strategy`, `argument`, `rewrite`, `templates`), and the options `data-alice-tab`, `data-alice-app` (a one-page mockup inside the whole app), `data-alice-explore` (scrolling inside after a click; in `understand` and `map` the panel slides over the map, as in the app) and the event `alice-mockup:play`. `strategize` becomes the tabbed Strategy page, with a Strategy item under Intelligence in the case menu (all whole-app mockups show the item). The Ask alice menu icon follows the app's current one. Mockups are now drawn when they come near the screen. `understand` and `execute` look the same otherwise. Integrity of the file as built: `sha384-u2ZVz9Vo6TFQSCGZn9HhOGTSiLY72bOJiPjynaoOu0Os9okiCxLeKqnTD3Q23Zaq` (not in the v1.10.0 release).
