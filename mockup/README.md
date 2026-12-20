@@ -50,15 +50,15 @@ The loader loads `alice-mockup.js` on pages with an element that has `data-alice
 
 The mockups follow the page: they are drawn dark while the page's `<html>` element has `data-theme="dark"`, and light otherwise. They switch as soon as that attribute changes, so a light/dark switch on the site only has to set or remove it on `<html>`. They don't follow the device setting by themselves: the site's own script decides and sets `data-theme`.
 
-The dark mockups use the colours of the app's own dark mode: the near-black surfaces, the grey map canvas, the blue for what is selected, the app's dark status and chart colours. In light they look exactly as with v1.11.0. A document opened in the `ask` viewer stays a white page.
+The dark mockups use the colours of the app's own dark mode: the near-black surfaces, the grey map canvas, the blue for what is selected, the app's dark status and chart colours. In light they look as with v1.11.0, except the case map: since v1.12.1 its canvas is the app's grey in `map` too, and its dots are the app's. A document opened in the `ask` viewer stays a white page.
 
 `data-alice-theme="dark"` or `"light"` on an element fixes that one mockup in that mode.
 
 ## Loader line
 
 ```js
-{ on: '[data-alice-mockup]', file: 'v1.12.0/mockup/alice-mockup.js',
-  integrity: 'sha384-uVqhghYY8y3aLGGFLOquz1Zfinp0Rs5aQ5rJ+ppOMzm4Q0KoBGSeQ7nHT/Kmavsg',
+{ on: '[data-alice-mockup]', file: 'v1.12.1/mockup/alice-mockup.js',
+  integrity: 'sha384-+wLWXve+Q4Hc6RXOydwf3sYljnaao5WYsbgBWKHD6ggf7jNNxUs5bYBALMr2GUrL',
   data: {} }
 ```
 
@@ -74,6 +74,7 @@ openssl dgst -sha384 -binary alice-mockup.js | openssl base64 -A
 
 ## Versions
 
+- v1.12.1: the case map as in the app, in light: `map` now stands on the app's grey canvas (it was white), and the dots on the map are the app's (its grey text colour at 30%), a little lighter than before (seen in `understand` and `map`). When the panel's tabs don't all fit next to the selector, the row now ends with the last tab that fits completely, instead of cutting the next one off beside the selector (seen after a click on a party in `map`). Dark is unchanged. Integrity `sha384-+wLWXve+Q4Hc6RXOydwf3sYljnaao5WYsbgBWKHD6ggf7jNNxUs5bYBALMr2GUrL`.
 - v1.12.0: light and dark. The mockups are drawn dark while the page's `<html>` has `data-theme="dark"`, in the colours of the app's own dark mode, and switch when it changes; `data-alice-theme` fixes one mockup in a mode. In light they look exactly as with v1.11.0. Integrity `sha384-uVqhghYY8y3aLGGFLOquz1Zfinp0Rs5aQ5rJ+ppOMzm4Q0KoBGSeQ7nHT/Kmavsg`.
 - v1.11.0: the legal analysis as the app shows it now: claims with what supports and limits them, what could still change them and their underlying legal questions; legal questions in the app's groups, with Why it matters, How Alice applies it, the criteria with their status and the reasoning. `data-alice-tab="criteria"` starts `legal` at the criteria. The case map has the parties and the people who act for them (seven, six relations, as the app now draws this case), in `understand`, `facts` and `map`; the tab counts follow that analysis. A click on a party or a relation puts it in focus, as in the app. `map` is now the whole-page map with the panel down to its tabs. Integrity `sha384-W75TFIUusc1Gcz36n1hA4xjnMEKKHFy48n6aT3ciWzBpRR8NVC81Nft4fom63eiy`.
 - v1.10.1: the same mockups as v1.10.0 (only the version in the file's first line differs). The v1.10.0 release on GitHub holds the v1.9.0 file by mistake, so the site uses v1.10.1. Integrity `sha384-G/YXL2hR6UsPKXjI433/1GjoMI8U0KEjBdgnNEOlmDMwUr7usRPHoxa4NDIljNfz`.
