@@ -1,6 +1,6 @@
 # Mockup
 
-The app mockups: coded copies of the Alice app, so they stay sharp at any size. One file draws them all, and each element says which one it wants. The case is the fictional Harry Logistics case, in English.
+The app mockups: coded copies of the Alice app, so they stay sharp at any size. One file draws them all, and each element says which one it wants. The case is the fictional Harry Logistics case. The texts are in the page's language: English, Dutch or French (see Languages).
 
 ## The whole app
 
@@ -40,11 +40,20 @@ The loader loads `alice-mockup.js` on pages with an element that has `data-alice
 - `data-alice-theme`: optional, `dark` or `light`: fixes this mockup in that mode, whatever the page does (see Light and dark).
 - The event `alice-mockup:play` on an `ask` element plays its answer again: `el.dispatchEvent(new Event('alice-mockup:play'))`.
 - `data-nosnippet`: keeps the mockup's text out of Google's snippets. Set it on the element in Webflow, so it is in the page from the start.
-- Screen readers get one image (`role="img"`) with one short English label. An `aria-label` set on the element in Webflow replaces it.
+- Screen readers get one image (`role="img"`) with one short label in the page's language. An `aria-label` set on the element in Webflow replaces it.
 - The element needs a size. Without one from the page, the whole app (and `data-alice-app`) takes an aspect ratio of 16:9 and one page 5:4. Under 560 pixels wide the whole app shows the app's tablet layout, with the case menu as a strip of icons; there `execute` shows the place where the letter ends and the options begin.
 - Each mockup is drawn when its element comes within 600 pixels of the screen (or is shown, if it was hidden). Until then the still shows.
 - Only `ask` moves by itself, once. With "reduce motion" on, it shows the answer straight away.
 - It uses the site's Inter font and keeps its own styles apart from the site's (shadow DOM).
+
+## Languages
+
+The mockups follow the page: Dutch when the page's `<html lang="…">` starts with `nl` (as on /nl-be), French when it starts with `fr` (as on /fr-be), and English otherwise. The language is picked once, when the script loads. Everything is translated: the app's menus, tabs and buttons, the whole case, the legal analysis, the letter, the question and answer in `ask`, the documents in its viewer and the label for screen readers. Only names stay the same everywhere: the people, the companies, and the names of the documents, as in the app.
+
+- The names of menus, tabs, buttons and statuses are the ones the app itself uses in Dutch and French (read in December 2026).
+- Every text stands in the file three times, next to each other: `T('English', 'Dutch', 'French')`. To change a text, change it there. `\u00a0` is a space that doesn't break, as French wants before `:` `;` `?` `!`. Keep the citation marks (`[[1]]`) and the bold marks (`**…**`) as they are.
+- Dutch and French words are longer, so a few boxes get more room in those languages (the styles that start with `.app.lw`). English looks exactly as with v1.12.1.
+- The still image inside the element is a picture, so it keeps the language it was made in. It only shows until the mockup is drawn.
 
 ## Light and dark
 
@@ -57,8 +66,8 @@ The dark mockups use the colours of the app's own dark mode: the near-black surf
 ## Loader line
 
 ```js
-{ on: '[data-alice-mockup]', file: 'v1.12.1/mockup/alice-mockup.js',
-  integrity: 'sha384-+wLWXve+Q4Hc6RXOydwf3sYljnaao5WYsbgBWKHD6ggf7jNNxUs5bYBALMr2GUrL',
+{ on: '[data-alice-mockup]', file: 'v1.14.0/mockup/alice-mockup.js',
+  integrity: 'sha384-cnVX3XlY/9/ecsiN4zK5s4wsApXkmwrnMzRDVX0ATmS5XudVynaFrD7g9GAx8XYk',
   data: {} }
 ```
 
@@ -74,6 +83,7 @@ openssl dgst -sha384 -binary alice-mockup.js | openssl base64 -A
 
 ## Versions
 
+- v1.14.0: Dutch and French. The mockups follow the page's language, with the app's own names for menus and buttons, and the whole case translated (see Languages). In English they look exactly as with v1.12.1. (v1.13.0 was a release of the hero video and the film; the mockup didn't change in it.) Integrity `sha384-cnVX3XlY/9/ecsiN4zK5s4wsApXkmwrnMzRDVX0ATmS5XudVynaFrD7g9GAx8XYk`.
 - v1.12.1: the case map as in the app, in light: `map` now stands on the app's grey canvas (it was white), and the dots on the map are the app's (its grey text colour at 30%), a little lighter than before (seen in `understand` and `map`). When the panel's tabs don't all fit next to the selector, the row now ends with the last tab that fits completely, instead of cutting the next one off beside the selector (seen after a click on a party in `map`). Dark is unchanged. Integrity `sha384-+wLWXve+Q4Hc6RXOydwf3sYljnaao5WYsbgBWKHD6ggf7jNNxUs5bYBALMr2GUrL`.
 - v1.12.0: light and dark. The mockups are drawn dark while the page's `<html>` has `data-theme="dark"`, in the colours of the app's own dark mode, and switch when it changes; `data-alice-theme` fixes one mockup in a mode. In light they look exactly as with v1.11.0. Integrity `sha384-uVqhghYY8y3aLGGFLOquz1Zfinp0Rs5aQ5rJ+ppOMzm4Q0KoBGSeQ7nHT/Kmavsg`.
 - v1.11.0: the legal analysis as the app shows it now: claims with what supports and limits them, what could still change them and their underlying legal questions; legal questions in the app's groups, with Why it matters, How Alice applies it, the criteria with their status and the reasoning. `data-alice-tab="criteria"` starts `legal` at the criteria. The case map has the parties and the people who act for them (seven, six relations, as the app now draws this case), in `understand`, `facts` and `map`; the tab counts follow that analysis. A click on a party or a relation puts it in focus, as in the app. `map` is now the whole-page map with the panel down to its tabs. Integrity `sha384-W75TFIUusc1Gcz36n1hA4xjnMEKKHFy48n6aT3ciWzBpRR8NVC81Nft4fom63eiy`.
